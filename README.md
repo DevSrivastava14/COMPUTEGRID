@@ -6,7 +6,7 @@
 
 Submit computational jobs through a REST API or a web UI. Jobs are queued in **Redis**, claimed atomically by independent **worker** processes, executed with **NumPy**, and persisted in **PostgreSQL**.
 
-[![CI](https://github.com/<your-username>/computegrid/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-username>/computegrid/actions/workflows/ci.yml)
+![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.141-009688?logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
@@ -64,22 +64,20 @@ It demonstrates the building blocks of real distributed systems: **durable state
 
 ComputeGrid ships with a web interface for submitting jobs and inspecting results without touching `curl`.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/ui-home.png" alt="Select workload"></td>
-    <td width="50%"><img src="docs/screenshots/ui-configure.png" alt="Configure parameters and dispatch"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>1 · Choose a workload</b><br>Matrix Statistics, Matrix Multiplication, or Data Statistics</td>
-    <td align="center"><b>2 · Configure &amp; dispatch</b><br>Set the problem size (10 – 1000) and submit the job</td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/screenshots/ui-result.png" alt="Completed job result"></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>3 · Watch it complete</b><br>Live job status, result metrics, job ID, workload, size, and submission time</td>
-  </tr>
-</table>
+### 1 · Choose a workload
+Pick Matrix Statistics, Matrix Multiplication, or Data Statistics.
+
+![Select a workload](docs/screenshots/ui-home.png)
+
+### 2 · Configure and dispatch
+Set the problem size (10 to 1000) and submit the job.
+
+![Configure parameters and dispatch](docs/screenshots/ui-configure.png)
+
+### 3 · Watch it complete
+Live job status, result metrics, job ID, workload, size, and submission time.
+
+![Completed job result](docs/screenshots/ui-result.png)
 
 **What the UI gives you**
 
