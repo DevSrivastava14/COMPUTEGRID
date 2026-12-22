@@ -7,8 +7,71 @@ This module houses isolated computational workloads. It is decoupled from
 database models, Redis queues, and worker lifecycle logic.
 """
 
+import math
+import secrets
+import time
 from typing import Any, Callable
 import numpy as np
+
+
+def monte_carlo_attenuation(input_data: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Simulate transmission through a homogeneous, purely absorbing slab."""
+    start = time.perf_counter()
+    params = {} if input_data is None else input_data
+    if not isinstance(params, dict):
+        raise ValueError("Expected a dictionary of workload parameters.")
+    n = params.get("n_photons", 1_000_000)
+    if type(n) is not int or not 1 <= n <= 50_000_000:
+        raise ValueError("n_photons must be an integer from 1 through 50,000,000.")
+    seed = params["seed"] if "seed" in params else secrets.randbits(64)
+    if type(seed) is not int or seed < 0:
+        raise ValueError("seed must be a nonnegative integer.")
+
+    def coefficient(name: str) -> float:
+        value = params.get(name, 1.0)
+        if type(value) not in (int, float):
+            raise ValueError(f"{name} must be numeric.")
+        try:
+            value = float(value)
+        except OverflowError as exc:
+            raise ValueError(f"{name} exceeds floating-point range.") from exc
+        if not math.isfinite(value) or value < 0:
+            raise ValueError(f"{name} must be finite and nonnegative.")
+        return value
+
+    thickness = coefficient("thickness")
+    mu = coefficient("mu")
+    if thickness == 0:
+        raise ValueError("thickness must be positive.")
+    mean_free_path = 1 / mu if mu else None
+    if mean_free_path is not None and not math.isfinite(mean_free_path):
+        raise ValueError("mu is too small to represent its mean free path.")
+
+    optical_depth = mu * thickness
+    transmitted = n
+    if mu:
+        rng = np.random.default_rng(seed)
+        transmitted = 0
+        chunk_size = 1_000_000
+        for offset in range(0, n, chunk_size):
+            # Measure distance in mean free paths, so the slab ends at mu * thickness.
+            distances = rng.standard_exponential(min(chunk_size, n - offset))
+            transmitted += int(np.count_nonzero(distances > optical_depth))
+
+    fraction = transmitted / n
+    analytic = math.exp(-optical_depth)
+    absorption = -math.expm1(-optical_depth)
+    sigma = math.sqrt(analytic) * math.sqrt(absorption / n)
+    return {
+        "n_photons": n, "thickness": thickness, "mu": mu, "seed": seed,
+        "transmitted": transmitted, "absorbed": n - transmitted,
+        "transmission_fraction": fraction,
+        "std_error": math.sqrt(fraction * (1 - fraction) / n),
+        "analytic_transmission": analytic,
+        "z_score": (fraction - analytic) / sigma if sigma else 0.0,
+        "mean_free_path": mean_free_path,
+        "runtime_seconds": time.perf_counter() - start,
+    }
 
 
 def run_matrix_stats(input_data: dict[str, Any] | None = None) -> dict[str, Any]:
