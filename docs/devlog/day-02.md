@@ -1,6 +1,6 @@
 # Day 02 — Submit and run photon attenuation jobs (2026-12-22)
 
-**Phase:** 1 | **Branch:** `feat/phase-1-mc-workload` | **Status:** In progress
+**Phase:** 1 | **Branch:** `feat/phase-1-mc-workload` | **Status:** Closed
 
 ## Plan
 
@@ -49,14 +49,55 @@ Shared the compute validation rules, registered the workload and exercised the e
 - `3c3d5ad` dispatch registration (39 focused, 136 full).
 - `528eb37` worker result persistence (28 focused, 137 full).
 - `8ba150a` submission validation (32 focused, 147 full).
+- `44e1210` workload documentation and live verification (60 focused, 147 full).
+- Local tag `day-02` identifies the closing commit.
 ## Explanation
 ### Big picture
+
+Think of submitting a lab sample and getting a tracking number. You can leave after the sample is accepted and use the number to retrieve the measurement later. ComputeGrid now works this way for the Day 1 photon simulation. This is a first step toward running reproducible scientific campaigns across workers.
+
 ### Concepts
+
+Job 48 used 1,000 photons, a 2 cm slab, mu of 0.5 per cm and seed 42. Redis carried its ID. PostgreSQL held the inputs, status and eventual result. A worker claimed the queued row, selected the simulation by its job type and committed the result. The final GET returned 377 transmitted and 623 absorbed. Their sum accounts for all 1,000 photons, and the fraction 377/1,000 matches the direct Python run.
+
 ### Code walkthrough
+
+- In `app/compute.py`, `validate_attenuation_parameters` checks the inputs and supplies defaults. Both the API and simulation call it, so the accepted ranges stay consistent. A missing seed is generated when the simulation runs. Adding the function to `DISPATCH_TABLE` lets the existing `dispatch_job` select it by name.
+- In `app/schemas.py`, `JobCreate.validate_workload` runs after Pydantic reads the request fields and before the route creates the job. A negative photon count therefore produces HTTP 422 immediately. Retrying those same inputs would always fail.
+- The existing `create_job` route commits a queued row, pushes its ID to Redis and returns HTTP 201. In the worker, `claim_job` changes the row to running only if its current status is queued. `process_job` loads the inputs, calls dispatch and commits the result and completed status together.
+- `tests/test_compute.py` checks registration and seeded dispatch. `tests/test_api.py` checks acceptance, defaults and rejection, including database row counts and calls to Redis. `tests/test_worker.py` reloads the completed job in a fresh SQLAlchemy session to verify all 12 fields reached PostgreSQL.
+- The workload table in `README.md` lists inputs, defaults and outputs. `PROGRESS.md` tracks completion. This devlog preserves the actual HTTP responses under Measured results.
+
 ### How to verify it yourself
-### Interview questions I can now answer
+
+From the repository directory with the local test database and Compose stack available:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_compute.py tests/test_api.py tests/test_worker.py -k attenuation
+curl.exe -fsS http://localhost:8000/jobs/48
+'{"job_type":"monte_carlo_attenuation","input_data":{"n_photons":0}}' | curl.exe -i -H 'Content-Type: application/json' --data-binary '@-' http://localhost:8000/jobs
+```
+
+The GET reads the original job if its database volume is still present. The invalid POST should show HTTP 422. The commands under Measured results submit a fresh valid example.
+
 ### Gotchas
+
+HTTP 201 acknowledges creation. The result becomes available when the worker commits completion. The reported simulation runtime covers only the function call. End-to-end timing also includes queue wait and database operations. Agreement for this one seed verifies replay through the stack. Day 1's statistical tests address agreement with the physical model.
+
+### Interview questions I can now answer
+
+- **Why share validation?** One function defines what the API accepts and what a worker can execute, including defaults and numerical edge cases.
+- **Why put only an ID in Redis?** Workers can retrieve inputs and current status from the authoritative PostgreSQL row.
+- **How did you verify persistence?** A worker test read the result using a new database session. A separate live Compose run retrieved the same counts through HTTP.
+- **What failure window remains?** The database commit and the Redis push are separate operations. If enqueueing fails after the commit, a queued row can lack its Redis entry.
+
+**Check your understanding**
+
+1. What does HTTP 201 tell the client? Job 48 was created and its ID is available. Poll `GET /jobs/48` until the status is `completed`, then read `result`. If it reaches `failed`, inspect `error_message`.
+2. If two workers receive ID 48, which database condition determines who gets to execute it? Both attempt an atomic update with `WHERE id = 48 AND status = 'queued'`. The worker that changes one row to `running` executes it. The other updates zero rows and skips it.
 ## Measured results
+
+Closing run on Windows with local PostgreSQL: 147 tests passed in 2.75 seconds. The two existing dependency deprecation warnings came from Starlette TestClient and AnyIO BlockingPortal.
 
 Live PowerShell commands from the repository directory:
 
@@ -89,4 +130,16 @@ Submission and final poll responses, in order:
 
 Started Docker Desktop after the first Compose command reported an offline Linux engine. The existing worker and API route handled the new workload through dispatch and request-schema validation. Remote CI verification is pending.
 ## Carry-over
+
+Confirm Phase 1 in remote CI when the branch has a workflow run. Day 3 begins the Alembic baseline and campaign schema.
+
 ## Ideas for later
+
+None recorded.
+
+## Glossary
+
+- **Dispatch** selects a compute function using the job type.
+- **Atomic claim** grants a worker ownership through one conditional database update.
+- **Persistence** means a separate session can retrieve the committed result.
+- **Seed** fixes the random stream so the scientific calculation can be replayed in the same environment.

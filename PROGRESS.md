@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 2 | **Current phase:** 1 | **Baseline tests:** 117 (playbook) | **Latest test run:** 147 passed, 2 warnings (Day 2 build, local)
+**Current day:** 2 | **Current phase:** 1 | **Baseline tests:** 117 (playbook) | **Latest test run:** 147 passed, 2 warnings (Day 2 close, local)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -8,7 +8,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | Day | Phase slice | Status | Date | Commits | Notes |
 |-----|-------------|--------|------|---------|-------|
 | [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
-| [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | In progress | 2026-12-22 | ac0b05e through 8ba150a | Build verified in Compose, job 48 |
+| [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -53,14 +53,16 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 |------|------|-------|-----------------------|---------------|
 | 2026-12-22 | Closing test suite | 135 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 1 results](docs/devlog/day-01.md#measured-results) |
 | 2026-12-22 | Photon transmission | 377 of 1,000 | Seed 42, thickness 2 cm, mu 0.5 per cm | [Day 1 example](docs/devlog/day-01.md#concepts) |
+| 2026-12-22 | Day 2 closing suite | 147 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 2 results](docs/devlog/day-02.md#measured-results) |
 
 ## Verified claims ledger
 | Claim | Evidence (file / commit / plot) | Verified on |
 |-------|----------------------------------|-------------|
+| An HTTP submission completed through Redis and a Compose worker. Job 48 returned the seeded result of 377 transmitted and 623 absorbed. | [Recorded POST and GET responses](docs/devlog/day-02.md#measured-results) | 2026-12-22 |
 | Replaying a generated seed reproduces the scientific results. Transmission agrees with Beer-Lambert within four theoretical standard errors for three fixed test seeds. | [Workload tests](tests/test_monte_carlo.py), c2a5eb9 | 2026-12-22 |
 
 ## Carry-over
-- None
+- Confirm Phase 1 remote CI when a workflow run is available.
 
 ## Ideas for later
 - None
