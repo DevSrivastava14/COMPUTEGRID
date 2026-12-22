@@ -15,6 +15,7 @@ import logging
 import pytest
 from redis.exceptions import RedisError
 from fastapi.testclient import TestClient
+from app.models import Job
 
 
 # ---------------------------------------------------------------------------
@@ -77,6 +78,26 @@ class TestHealthRedisEndpoint:
 
 
 class TestCreateJobEndpoint:
+    @pytest.mark.parametrize("extra", [{}, {"input_data": {"n_photons": 1000, "seed": 42}}])
+    def test_queues_attenuation(self, client, mock_redis, extra):
+        response = client.post("/jobs", json={"job_type": "monte_carlo_attenuation", **extra})
+        assert response.status_code == 201
+        job = response.json()
+        assert job["status"] == "queued"
+        mock_redis.rpush.assert_called_once()
+        assert mock_redis.rpush.call_args.args[1] == str(job["id"])
+
+    @pytest.mark.parametrize("params", [
+        {"n_photons": 0}, {"n_photons": 50_000_001}, {"n_photons": True},
+        {"thickness": 0}, {"mu": -1}, {"mu": 1e-320}, {"seed": None}, {"seed": -1},
+    ])
+    def test_invalid_attenuation_has_no_side_effects(self, client, db_session, mock_redis, params):
+        count = db_session.query(Job).count()
+        response = client.post("/jobs", json={"job_type": "monte_carlo_attenuation", "input_data": params})
+        assert response.status_code == 422
+        assert db_session.query(Job).count() == count
+        mock_redis.rpush.assert_not_called()
+
     _valid_payload = {"job_type": "matrix_multiply", "input_data": {"size": 128}}
 
     def test_create_job_returns_201(self, client: TestClient, mock_redis):
