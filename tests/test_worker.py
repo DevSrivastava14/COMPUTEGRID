@@ -180,6 +180,25 @@ class TestProcessJobSuccess:
         finally:
             _cleanup(None, jid)
 
+    def test_attenuation_job_persists_seeded_result(self):
+        params = {"seed": 42, "mu": 0.5, "thickness": 2, "n_photons": 1000}
+        jid = self._run("monte_carlo_attenuation", params)
+        try:
+            with patch("app.worker.enqueue_job") as retry:
+                process_job(jid)
+            retry.assert_not_called()
+            job = _fresh_get(jid)
+            assert job.status == "completed"
+            assert job.result.keys() == params.keys() | {
+                "transmitted", "absorbed", "transmission_fraction", "std_error",
+                "analytic_transmission", "z_score", "mean_free_path", "runtime_seconds",
+            }
+            assert job.result["seed"] == 42
+            assert job.result["transmitted"] == 377
+            assert job.result["absorbed"] == 623
+        finally:
+            _cleanup(None, jid)
+
     def test_successful_job_persists_result(self):
         jid = self._run("matrix_stats", {"size": 5})
         try:

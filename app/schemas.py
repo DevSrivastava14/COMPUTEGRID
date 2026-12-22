@@ -1,6 +1,8 @@
 from datetime import datetime
-from typing import Any, Optional
-from pydantic import BaseModel, ConfigDict
+from typing import Any, Optional, Self
+from pydantic import BaseModel, ConfigDict, model_validator
+
+from app.compute import validate_attenuation_parameters
 
 
 class JobBase(BaseModel):
@@ -9,7 +11,11 @@ class JobBase(BaseModel):
 
 
 class JobCreate(JobBase):
-    pass
+    @model_validator(mode="after")
+    def validate_workload(self) -> Self:
+        if self.job_type == "monte_carlo_attenuation":
+            validate_attenuation_parameters(self.input_data)
+        return self
 
 
 class JobResponse(JobBase):

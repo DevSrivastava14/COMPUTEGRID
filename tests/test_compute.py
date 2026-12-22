@@ -188,7 +188,13 @@ class TestDispatchJob:
     """Tests for dispatch_job() routing logic."""
 
     def test_dispatch_table_contains_all_expected_workloads(self):
-        assert set(DISPATCH_TABLE.keys()) == {"matrix_stats", "matrix_multiply", "data_stats"}
+        assert set(DISPATCH_TABLE) == {
+            "matrix_stats", "matrix_multiply", "data_stats", "monte_carlo_attenuation",
+        }
+
+    def test_dispatches_attenuation(self):
+        result = dispatch_job("monte_carlo_attenuation", {"n_photons": 1000, "seed": 42})
+        assert result["transmitted"] == 377
 
     def test_dispatches_matrix_stats(self):
         result = dispatch_job("matrix_stats", {"size": 5})

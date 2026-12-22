@@ -1,0 +1,68 @@
+# Enhancement Progress
+
+**Current day:** 2 | **Current phase:** 1 | **Baseline tests:** 117 (playbook) | **Latest test run:** 147 passed, 2 warnings (Day 2 close, local)
+
+Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
+
+## Day log
+| Day | Phase slice | Status | Date | Commits | Notes |
+|-----|-------------|--------|------|---------|-------|
+| [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
+| [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
+
+## Phase checklists
+### Phase 1: Monte Carlo workload
+- [x] Implement all specified result fields with bounded memory and JSON-safe values.
+- [x] Verify reproducibility, edge cases and fixed-seed absolute z-scores below 4.
+- [x] Reject invalid submissions with 422 and complete valid jobs through the worker.
+- [ ] Pass the 117 baseline tests and new tests with unchanged, green CI.
+- [x] Update the README workload table.
+
+### Phase 2: Campaigns
+- [ ] Verify Alembic baseline and campaign migrations on a fresh database and in Docker, including downgrade.
+- [ ] Implement campaign endpoints with exact photon accounting.
+- [ ] Test reproducibility across execution orders.
+- [ ] Pass all tests and document the API in the README.
+
+### Phase 3: Scaling
+- [ ] Reproduce the benchmark with one command and record raw results and hardware.
+- [ ] Generate speedup and efficiency plots from committed data.
+- [ ] Document methods, measured results and limits in `docs/benchmarks.md`.
+
+### Phase 4: Blocking dequeue
+- [ ] Collect comparable latency measurements with identical scripts and parameters.
+- [ ] Use BLPOP, preserve shutdown behavior and pass updated tests.
+- [ ] Document the comparison and the risk of a crash between pop and claim.
+
+### Phase 5: UI (optional)
+- [ ] Run the workload end to end from the UI.
+- [ ] Plot a thickness scan with error bars and the analytic curve.
+
+### Phase 6: Validation
+- [ ] Generate both validation plots from committed data and report the measured slope and z-statistics.
+- [ ] Update README and verify its test count against a real run.
+- [ ] Support each statement in `docs/cv-claims.md` with evidence.
+
+### Phase 7: C++ core (optional)
+- [ ] Build with CMake and pass CTest.
+- [ ] Support the C++ worker engine and Python-only setups.
+- [ ] Demonstrate statistical parity and report measured performance.
+
+## Measured numbers ledger
+| Date | What | Value | Hardware / conditions | Evidence file |
+|------|------|-------|-----------------------|---------------|
+| 2026-12-22 | Closing test suite | 135 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 1 results](docs/devlog/day-01.md#measured-results) |
+| 2026-12-22 | Photon transmission | 377 of 1,000 | Seed 42, thickness 2 cm, mu 0.5 per cm | [Day 1 example](docs/devlog/day-01.md#concepts) |
+| 2026-12-22 | Day 2 closing suite | 147 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 2 results](docs/devlog/day-02.md#measured-results) |
+
+## Verified claims ledger
+| Claim | Evidence (file / commit / plot) | Verified on |
+|-------|----------------------------------|-------------|
+| An HTTP submission completed through Redis and a Compose worker. Job 48 returned the seeded result of 377 transmitted and 623 absorbed. | [Recorded POST and GET responses](docs/devlog/day-02.md#measured-results) | 2026-12-22 |
+| Replaying a generated seed reproduces the scientific results. Transmission agrees with Beer-Lambert within four theoretical standard errors for three fixed test seeds. | [Workload tests](tests/test_monte_carlo.py), c2a5eb9 | 2026-12-22 |
+
+## Carry-over
+- Confirm Phase 1 remote CI when a workflow run is available.
+
+## Ideas for later
+- None
