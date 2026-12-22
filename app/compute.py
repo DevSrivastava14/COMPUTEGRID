@@ -201,6 +201,7 @@ def run_data_stats(input_data: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 DISPATCH_TABLE: dict[str, Callable[[dict[str, Any] | None], dict[str, Any]]] = {
+    "monte_carlo_attenuation": monte_carlo_attenuation,
     "matrix_stats": run_matrix_stats,
     "matrix_multiply": run_matrix_multiply,
     "data_stats": run_data_stats,
