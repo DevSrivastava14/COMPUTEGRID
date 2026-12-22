@@ -14,17 +14,18 @@ from typing import Any, Callable
 import numpy as np
 
 
-def monte_carlo_attenuation(input_data: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Simulate transmission through a homogeneous, purely absorbing slab."""
-    start = time.perf_counter()
+def validate_attenuation_parameters(
+    input_data: dict[str, Any] | None,
+) -> tuple[int, float, float, int | None]:
+    """Return validated photon count, thickness, mu and optional seed."""
     params = {} if input_data is None else input_data
     if not isinstance(params, dict):
         raise ValueError("Expected a dictionary of workload parameters.")
     n = params.get("n_photons", 1_000_000)
     if type(n) is not int or not 1 <= n <= 50_000_000:
         raise ValueError("n_photons must be an integer from 1 through 50,000,000.")
-    seed = params["seed"] if "seed" in params else secrets.randbits(64)
-    if type(seed) is not int or seed < 0:
+    seed = params.get("seed")
+    if "seed" in params and (type(seed) is not int or seed < 0):
         raise ValueError("seed must be a nonnegative integer.")
 
     def coefficient(name: str) -> float:
@@ -46,6 +47,16 @@ def monte_carlo_attenuation(input_data: dict[str, Any] | None = None) -> dict[st
     mean_free_path = 1 / mu if mu else None
     if mean_free_path is not None and not math.isfinite(mean_free_path):
         raise ValueError("mu is too small to represent its mean free path.")
+    return n, thickness, mu, seed
+
+
+def monte_carlo_attenuation(input_data: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Simulate transmission through a homogeneous, purely absorbing slab."""
+    start = time.perf_counter()
+    n, thickness, mu, seed = validate_attenuation_parameters(input_data)
+    if seed is None:
+        seed = secrets.randbits(64)
+    mean_free_path = 1 / mu if mu else None
 
     optical_depth = mu * thickness
     transmitted = n
