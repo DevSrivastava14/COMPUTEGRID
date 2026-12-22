@@ -21,11 +21,10 @@ services:
       timeout: 5s
       retries: 5
 
-  api:
+  migrate:
     build: .
-    ports:
-      - "8000:8000"
-    environment:
+    command: python -m alembic upgrade head
+    environment: &app_environment
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: computegrid
@@ -36,23 +35,25 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  api:
+    build: .
+    ports:
+      - "${COMPUTEGRID_API_PORT:-8000}:8000"
+    environment: *app_environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
   worker:
     build: .
     command: python -m app.worker
-    environment:
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_NAME: computegrid
-      DB_USER: postgres
-      DB_PASSWORD: postgres
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+    environment: *app_environment
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
