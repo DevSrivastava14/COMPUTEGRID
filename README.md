@@ -114,6 +114,8 @@ flowchart LR
 
 **Prerequisites:** Docker and Docker Compose.
 
+For a volume created before Alembic, follow the existing-database instructions below before the first startup.
+
 ```bash
 # Start PostgreSQL + Redis + API + Worker
 docker compose up --build
@@ -132,7 +134,7 @@ docker compose down
 docker compose down -v
 ```
 
-> The `api` and `worker` services share one Docker image. The worker is started by overriding the command with `python -m app.worker`.
+> Compose runs the one-shot `migrate` service after PostgreSQL becomes healthy. Both the API and worker wait for its successful exit. Set `COMPUTEGRID_API_PORT` to change the host port (default 8000).
 
 ### Option B: Local development
 
@@ -155,8 +157,9 @@ pip install -r requirements.txt
 copy .env.example .env         # Windows  (use `cp` on macOS / Linux)
 # Edit .env and set DB_PASSWORD to your local PostgreSQL password
 
-# 5. Create the database schema
-python -c "from app.database import Base, engine; from app.models import Job; Base.metadata.create_all(engine)"
+# 5. Apply migrations (for a pre-Alembic database, see below first)
+python -m alembic upgrade head
+python -m alembic check
 
 # 6. Start the API server
 uvicorn app.main:app --reload
@@ -166,6 +169,17 @@ python -m app.worker
 ```
 
 Start additional workers in more terminals to process jobs in parallel.
+
+### Adopt an existing jobs database
+
+Alembic records the installed revision in `alembic_version`. A pre-Alembic database already has a `jobs` table. Follow these steps once for each such database or Compose volume.
+
+1. Stop its API and workers and take a PostgreSQL backup. Restore the backup to a disposable database for the first rehearsal.
+2. Inspect the existing schema with `psql` using `\d+ public.jobs`. Compare it with the SQL from `python -m alembic upgrade 0001_jobs_baseline --sql`. Check column names and types, nullability, defaults, the identity generator and primary key. Column order may differ. Resolve any other schema differences before stamping.
+3. Point the application settings at the verified database. Run `python -m alembic stamp 0001_jobs_baseline`, then `python -m alembic upgrade head` and `python -m alembic check`. Confirm `python -m alembic current` reports `0002_campaigns (head)` and existing jobs still have their results and a null campaign ID.
+4. For an existing **Compose volume**, use the same verification and backup procedure. Build the new migration image with `docker compose build migrate`, then run `docker compose run --rm migrate python -m alembic stamp 0001_jobs_baseline` against the verified volume. Start normally with `docker compose up --build -d`.
+
+On a disposable database, `python -m alembic downgrade 0001_jobs_baseline` removes campaign records and job associations while retaining the jobs table. Re-upgrade with `python -m alembic upgrade head`. Downgrading the baseline itself drops the jobs table.
 
 ## 🧪 Scientific Workloads
 
@@ -363,7 +377,7 @@ COMPUTEGRID/
 
 ## 🗺️ Roadmap
 
-- [ ] **Database migrations:** replace `create_all()` with Alembic for production-safe schema management
+- [x] **Database migrations:** Alembic manages the jobs baseline and campaign schema.
 - [ ] **More workloads:** expand the compute dispatch table (FFT, linear solvers, Monte Carlo, etc.)
 - [ ] **UI enhancements:** job history, auto-refreshing status, and result charts
 - [ ] **Production deployment:** secrets management, non-root Docker user, reverse proxy, TLS

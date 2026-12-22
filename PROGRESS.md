@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 3 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 147 passed, 2 warnings (Day 2 close)
+**Current day:** 3 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 149 passed, 2 warnings (Day 3 build)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -9,7 +9,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 |-----|-------------|--------|------|---------|-------|
 | [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
 | [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
-| [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Planned | 2026-12-22 | — | Commit and push directly to main |
+| [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | In progress | 2026-12-22 | b5b754d, 7a23f27, d25b26b | Migrations verified locally, in Compose and CI |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -20,7 +20,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 - [x] Update the README workload table.
 
 ### Phase 2: Campaigns
-- [ ] Verify Alembic baseline and campaign migrations on a fresh database and in Docker, including downgrade.
+- [x] Verify Alembic baseline and campaign migrations on a fresh database and in Docker, including downgrade.
 - [ ] Implement campaign endpoints with exact photon accounting.
 - [ ] Test reproducibility across execution orders.
 - [ ] Pass all tests and document the API in the README.
