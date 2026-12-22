@@ -1,10 +1,24 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Any, Optional
-from sqlalchemy import BigInteger, DateTime, Identity, Integer, String, Text, func, text
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Identity, Integer, Numeric, String, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+
+
+class Campaign(Base):
+    __tablename__ = "campaigns"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    name: Mapped[Optional[str]] = mapped_column(String(255))
+    job_type: Mapped[str] = mapped_column(String(100))
+    params: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    total_photons: Mapped[int] = mapped_column(BigInteger)
+    n_batches: Mapped[int] = mapped_column(Integer)
+    root_seed: Mapped[Decimal] = mapped_column(Numeric(20, 0))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Job(Base):
@@ -17,6 +31,7 @@ class Job(Base):
         autoincrement=True,
     )
     job_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    campaign_id: Mapped[Optional[int]] = mapped_column(ForeignKey("campaigns.id"), index=True)
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,
