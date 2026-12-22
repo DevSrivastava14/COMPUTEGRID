@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 2 | **Current phase:** 1 | **Baseline tests:** 117 (playbook) | **Latest test run:** 147 passed, 2 warnings (Day 2 close, local)
+**Current day:** 3 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 147 passed, 2 warnings (Day 2 close)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -9,13 +9,14 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 |-----|-------------|--------|------|---------|-------|
 | [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
 | [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
+| [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Planned | 2026-12-22 | — | Commit and push directly to main |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
 - [x] Implement all specified result fields with bounded memory and JSON-safe values.
 - [x] Verify reproducibility, edge cases and fixed-seed absolute z-scores below 4.
 - [x] Reject invalid submissions with 422 and complete valid jobs through the worker.
-- [ ] Pass the 117 baseline tests and new tests with unchanged, green CI.
+- [x] Pass the 117 baseline tests and new tests with unchanged, [green CI](https://github.com/DevSrivastava14/COMPUTEGRID/actions/runs/51116084563).
 - [x] Update the README workload table.
 
 ### Phase 2: Campaigns
@@ -62,7 +63,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | Replaying a generated seed reproduces the scientific results. Transmission agrees with Beer-Lambert within four theoretical standard errors for three fixed test seeds. | [Workload tests](tests/test_monte_carlo.py), c2a5eb9 | 2026-12-22 |
 
 ## Carry-over
-- Confirm Phase 1 remote CI when a workflow run is available.
+- None
 
 ## Ideas for later
 - None
