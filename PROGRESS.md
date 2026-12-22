@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 1 | **Current phase:** 1 | **Baseline tests:** 117 (playbook) | **Latest test run:** 135 passed, 2 warnings (local)
+**Current day:** 2 | **Current phase:** 1 | **Baseline tests:** 117 (playbook) | **Latest test run:** 147 passed, 2 warnings (Day 2 build, local)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -8,14 +8,15 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | Day | Phase slice | Status | Date | Commits | Notes |
 |-----|-------------|--------|------|---------|-------|
 | [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
+| [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | In progress | 2026-12-22 | ac0b05e through 8ba150a | Build verified in Compose, job 48 |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
 - [x] Implement all specified result fields with bounded memory and JSON-safe values.
 - [x] Verify reproducibility, edge cases and fixed-seed absolute z-scores below 4.
-- [ ] Reject invalid submissions with 422 and complete valid jobs through the worker.
+- [x] Reject invalid submissions with 422 and complete valid jobs through the worker.
 - [ ] Pass the 117 baseline tests and new tests with unchanged, green CI.
-- [ ] Update the README workload table.
+- [x] Update the README workload table.
 
 ### Phase 2: Campaigns
 - [ ] Verify Alembic baseline and campaign migrations on a fresh database and in Docker, including downgrade.

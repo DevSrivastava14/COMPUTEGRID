@@ -169,13 +169,14 @@ Start additional workers in more terminals to process jobs in parallel.
 
 ## 🧪 Scientific Workloads
 
-Jobs are dispatched by `job_type`. Three workloads are implemented in `app/compute.py`:
+Jobs are dispatched by `job_type`. Four workloads are implemented in `app/compute.py`.
 
 | `job_type` | What it does | Input | Default | Result fields |
 |---|---|---|---|---|
 | `matrix_stats` | Generates a random N×N matrix and computes summary statistics | `size` | `100` | `shape`, `mean`, `std`, `min`, `max`, `sum` |
 | `matrix_multiply` | Multiplies two random N×N matrices with `numpy.matmul` | `size` | `100` | `shape`, `mean`, `std`, `min`, `max` |
 | `data_stats` | Generates a random 1D dataset and computes descriptive statistics | `size` | `1000` | `size`, `mean`, `std`, `min`, `max`, `sum`, `median` |
+| `monte_carlo_attenuation` | Samples transmission through a uniform, purely absorbing slab and compares it with the Beer-Lambert prediction | `n_photons` (1–50,000,000), `thickness` (>0 cm), `mu` (≥0 per cm), optional nonnegative integer `seed` | 1,000,000 photons, 1 cm, 1 per cm, generated seed | Inputs and seed, `transmitted`, `absorbed`, `transmission_fraction`, `std_error`, `analytic_transmission`, `z_score`, `mean_free_path`, `runtime_seconds` |
 
 New workloads are added by writing a function and registering it in the dispatch table in `app/compute.py`.
 
