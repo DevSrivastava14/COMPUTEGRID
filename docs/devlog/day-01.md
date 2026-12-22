@@ -1,5 +1,5 @@
 # Day 01: Seeded photon attenuation (2026-12-22)
-**Phase:** 1 (core and unit tests) | **Branch:** `feat/phase-1-mc-workload` | **Status:** In progress
+**Phase:** 1 (core and unit tests) | **Branch:** `feat/phase-1-mc-workload` | **Status:** Closed
 
 ## Plan
 ### Goal
@@ -41,15 +41,71 @@ Implemented the chunked simulation and verified seed replay, statistical agreeme
 
 ## Commits
 - c2a5eb9 feat(compute): add seeded Monte Carlo photon attenuation
+- aab9ffd docs(devlog): record Day 1 build and test results
+- Local tag `day-01` identifies the closing documentation commit.
 ## Explanation
 ### Big picture
+
+Imagine adding a second tinted sheet behind the first. Only photons that cross the first sheet reach the second. If each identical sheet transmits half the incoming light, two together transmit one quarter. ComputeGrid's new Python function models this compounding loss in a uniform slab. It gives future workers a detector-inspired calculation with a known answer and a seed they can record for replay. Day 2 connects the function to job submission and worker dispatch.
+
 ### Concepts
+
+The absorption rate per centimetre is called **mu**. The average distance a photon travels before absorption is its **mean free path**, equal to 1/mu for positive mu. With a constant absorption rate, the distance to absorption follows an exponential distribution. One way to sample that distance is to draw a uniform random number U between zero and one and calculate -ln(U)/mu. This is inverse-transform sampling. NumPy supplies an exponential sampler directly.
+
+For mu = 0.5 per cm, the mean free path is 2 cm. A **mean** describes many photons. Individual photons can travel shorter or longer distances. For a 2 cm slab, the Beer-Lambert law gives a survival probability of exp(-0.5 × 2) = 0.367879. The simulation samples individual distances and counts how often a photon crosses the slab. Estimating a quantity by repeated random trials is the Monte Carlo method.
+
+In a local run with 1,000 photons and seed 42, 377 crossed and 623 were absorbed. The measured transmission was 37.7%. With two possible outcomes per independent photon, the **binomial standard error** of the fraction is sqrt(p × (1-p) / N). Using the observed fraction gives an estimated error of 1.53 percentage points. Using the theoretical probability gives the expected spread for testing the model. The observed result was 0.60 of those standard errors above the prediction, its **z-score**. Multiplying the photon count by four halves the expected sampling error.
+
 ### Code walkthrough
+
+1. In `app/compute.py`, `monte_carlo_attenuation` validates the photon count and seed. Its local `coefficient` helper checks that thickness and mu are finite numbers, then the caller enforces positive thickness. The function returns the chosen seed even when it generated one itself.
+2. A local `default_rng(seed)` owns the random stream for this run. Legacy global NumPy random calls share state with other callers. The function samples distances in units of mean free paths, so the comparison is `distances > mu * thickness`. For the example above the threshold is 1. The generator advances continuously across chunks of up to one million photons. Only the running count must survive each chunk.
+3. The function derives absorbed photons by subtraction, computes the observed fraction and theoretical prediction, and returns ordinary Python values suitable for JSON. For mu = 0 every photon crosses and the result represents the unbounded mean free path as JSON null. The timer measures elapsed execution time, which can vary on replay.
+4. In `tests/test_monte_carlo.py`, the replay test repeats the automatically generated seed. The multi-chunk test uses 1,000,037 photons, so a final chunk of 37 catches remainder errors. It compares the exact count with a single draw measured in centimetres and separately checks agreement with the physical law for three fixed seeds. Other cases cover distinct seeds, transparent and opaque slabs, invalid inputs and strict JSON serialization.
+5. `PROGRESS.md` records the local test counts and phase checklist. This devlog records how to reproduce and interpret the calculation.
+
 ### How to verify it yourself
-### Interview questions I can now answer
+
+Run these PowerShell commands from the COMPUTEGRID repository with its configured test database available.
+
+```powershell
+.\.venv\Scripts\python.exe -c "from app.compute import monte_carlo_attenuation as run; print(run(dict(n_photons=1000, mu=0.5, thickness=2, seed=42)))"
+.\.venv\Scripts\python.exe -m pytest -q tests/test_monte_carlo.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
 ### Gotchas
+
+Reseeding at each chunk would replay the same photons. Fixed test seeds make failures repeatable. Different seeds can still produce the same total by chance. With very small positive mu, the implementation rejects values whose reciprocal exceeds floating-point range. For very opaque slabs, the theoretical transmission can round to zero. The implementation returns a zero z-score when its theoretical standard error is zero.
+
+### Interview questions I can now answer
+
+- **Why simulate a problem with a formula?** The formula provides an independent prediction against which to check the sampling, units and counting.
+- **How do you replay a job?** Use the returned seed and the same inputs in the same NumPy environment. Every scientific result repeats, while elapsed time can change.
+- **How do you bound memory?** Sample at most one million distances per iteration, count survivors and add that count to the total.
+- **What limits the physics?** The model assumes independent photons and uniform, pure absorption. Detector geometry, scattering and energy-dependent interactions would require additional physics.
+
+**Check your understanding**
+
+1. Why does a 2 cm slab transmit some photons when the mean free path is also 2 cm?
+   The mean is an average over many photons. Individual absorption distances can exceed 2 cm. With mu = 0.5 per cm, the chance of crossing is exp(-1), about 36.8%.
+2. If a run grows from 1,000 to 4,000 photons with the same material and thickness, what happens to the expected transmission fraction and its standard error?
+   The expected fraction stays at 36.8%. Standard error scales as 1/sqrt(N), so quadrupling N halves it, from about 1.52 to 0.76 percentage points.
+
 ## Measured results
 117 baseline, 18 focused and 135 full-suite tests passed locally. Both upstream dependency warnings also appeared at baseline.
+The closing run passed all 135 tests with the same two warnings in 2.64 seconds.
 ## Problems & decisions
+The empty Git rebase marker was backed up before creating the phase branch. The original untracked playbook remains local. Day 1 verification used the local PostgreSQL-backed suite.
 ## Carry-over
+All Day 1 criteria met. Day 2 covers dispatch, submission validation, worker completion and the README workload row.
 ## Ideas for later
+None recorded.
+
+## Glossary
+
+- **Optical depth** is mu times thickness, the slab thickness measured in mean free paths.
+- **Seed** is the starting input for a reproducible pseudorandom sequence.
+- **Transmission fraction** is the number of photons crossing the slab divided by the total entering it.
+- **Standard error** describes the typical run-to-run variation of an estimated fraction.
+- **Z-score** expresses the difference from the theoretical fraction in theoretical standard errors.

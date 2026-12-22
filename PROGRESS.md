@@ -7,7 +7,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 ## Day log
 | Day | Phase slice | Status | Date | Commits | Notes |
 |-----|-------------|--------|------|---------|-------|
-| [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | In progress | 2026-12-22 | c2a5eb9 | Core and tests complete |
+| [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -50,10 +50,13 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 ## Measured numbers ledger
 | Date | What | Value | Hardware / conditions | Evidence file |
 |------|------|-------|-----------------------|---------------|
+| 2026-12-22 | Closing test suite | 135 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 1 results](docs/devlog/day-01.md#measured-results) |
+| 2026-12-22 | Photon transmission | 377 of 1,000 | Seed 42, thickness 2 cm, mu 0.5 per cm | [Day 1 example](docs/devlog/day-01.md#concepts) |
 
 ## Verified claims ledger
 | Claim | Evidence (file / commit / plot) | Verified on |
 |-------|----------------------------------|-------------|
+| Replaying a generated seed reproduces the scientific results. Transmission agrees with Beer-Lambert within four theoretical standard errors for three fixed test seeds. | [Workload tests](tests/test_monte_carlo.py), c2a5eb9 | 2026-12-22 |
 
 ## Carry-over
 - None
