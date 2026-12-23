@@ -1,6 +1,6 @@
 # Day 03 — Database migrations and campaign storage (2026-12-22)
 
-**Phase:** 2 | **Branch:** `main` | **Status:** In progress
+**Phase:** 2 | **Branch:** `main` | **Status:** Closed on 2026-12-23
 
 ## Plan
 
@@ -38,9 +38,15 @@ Added a frozen jobs baseline and a reversible campaign migration. Both services 
 
 ## Commits
 
+- `37015d0` — Day 3 plan.
+
 - `b5b754d` — Alembic configuration and jobs baseline. Fresh upgrade and schema comparison passed, followed by all 147 tests.
 - `7a23f27` — Campaigns and the optional foreign key. Both database tests and all 149 tests passed.
 - `d25b26b` — Migrated startup and CI. All 60 API/worker tests and all 149 tests passed. [GitHub Actions](https://github.com/DevSrivastava14/COMPUTEGRID/actions/runs/51119496512) passed.
+
+- `295cb35` — Migration documentation and adoption evidence.
+- `cd8328b` — Day 3 walkthrough.
+- Tag `day-03` identifies the closing commit.
 
 ## Explanation
 
@@ -97,9 +103,16 @@ An already-correct row count can hide a changed value. In the migration rehearsa
 
 ## Problems & decisions
 
+The closing run on 2026-12-23 migrated a fresh disposable PostgreSQL database to `0002_campaigns`. Alembic found no schema drift. All 149 tests passed in 6.86 seconds with two existing dependency deprecation warnings. The temporary database was removed.
+
 The legacy table stored retry_count last. Its column definition matched the baseline. The application accesses fields by name. Campaign root seeds use NUMERIC(20,0) because signed BIGINT cannot represent the upper half of the generated 64-bit range. Adoption and rollback were rehearsed on copies.
 ## Carry-over
+
+Apply the documented adoption procedure before using the original pre-Alembic database with the migrated application. Day 4 covers campaign submission, batch seeds and aggregation.
+
 ## Ideas for later
+
+None recorded.
 
 ## Glossary
 
