@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 4 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 149 passed, 2 warnings (Day 3 close)
+**Current day:** 4 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 174 passed, 2 warnings (Day 4 build)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -10,7 +10,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
 | [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
 | [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Closed | 2026-12-23 | 37015d0 through tag `day-03` | Migrations verified locally, in Compose and CI |
-| [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Planned | 2026-12-23 | — | Start from the verified Day 3 schema |
+| [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | In progress | 2026-12-23 | 7e26f29 through 3dc0979 | Verified through Compose with four completed batches |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -22,9 +22,9 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 
 ### Phase 2: Campaigns
 - [x] Verify Alembic baseline and campaign migrations on a fresh database and in Docker, including downgrade.
-- [ ] Implement campaign endpoints with exact photon accounting.
-- [ ] Test reproducibility across execution orders.
-- [ ] Pass all tests and document the API in the README.
+- [x] Implement campaign endpoints with exact photon accounting.
+- [x] Test reproducibility across execution orders.
+- [x] Pass all tests and document the API in the README.
 
 ### Phase 3: Scaling
 - [ ] Reproduce the benchmark with one command and record raw results and hardware.

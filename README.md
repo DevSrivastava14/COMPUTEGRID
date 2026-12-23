@@ -213,6 +213,20 @@ New workloads are added by writing a function and registering it in the dispatch
 
 Interactive documentation is available at **http://localhost:8000/docs**.
 
+### Campaigns
+
+`POST /campaigns` splits a photon attenuation simulation into independently seeded jobs. Supply integer `total_photons` and `n_batches` (1–1,000). Each batch must have 1–50,000,000 photons. The earliest batch indices receive any remainder. Optional fields are `name`, `job_type` (currently `monte_carlo_attenuation`), `params` (thickness in cm and mu per cm, both default to 1), and an unsigned 64-bit `root_seed`. Omit the seed to generate one. The 201 response returns the campaign ID, root seed and batch count. Preserve the seed as an exact integer for replay.
+
+```powershell
+$body = '{"total_photons":1003,"n_batches":4,"root_seed":42,"params":{"thickness":2,"mu":0.5}}'
+$campaign = Invoke-RestMethod -Method Post -Uri http://localhost:8000/campaigns -ContentType application/json -Body $body
+Invoke-RestMethod -Uri "http://localhost:8000/campaigns/$($campaign.id)?include_jobs=true" | ConvertTo-Json -Depth 5
+```
+
+Poll `GET /campaigns/{id}` for `progress.completed`, `progress.total`, `status`, `partial` and `aggregate`. Status advances from queued through running to completed. A failed batch makes the campaign failed. Partial aggregates count only finished, successful batches. Before the first completion, counts are zero and the sampled fraction, standard error and z-score are null. The analytic transmission is available immediately. Pass `include_jobs=true` to see each job ID, batch index and status.
+
+Repeat a campaign with the same root seed, parameters, total and batch count to reproduce the counts in the same NumPy environment, regardless of worker order. Invalid submissions return 422 and unknown campaign IDs return 404. Database creation is atomic. If Redis fails after the commit, the 500 response includes the persisted campaign ID. Some jobs may already be queued. Resubmitting creates another campaign.
+
 ### Submit a job
 
 ```bash

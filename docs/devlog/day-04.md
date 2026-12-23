@@ -1,6 +1,6 @@
 # Day 04 — Reproducible Monte Carlo campaigns (2026-12-23)
 
-**Phase:** 2 | **Branch:** `main` | **Status:** Planned
+**Phase:** 2 | **Branch:** `main` | **Status:** In progress
 
 ## Plan
 
@@ -19,13 +19,13 @@ Submit one photon attenuation campaign, distribute its photons exactly across in
 
 ### Acceptance criteria
 
-- [ ] Split 1,003 photons across four batches as 251, 251, 251 and 250. Assign the remainder to the earliest batch indices. Enforce positive sizes, at most 1,000 batches and the existing 50-million-photon limit per job.
-- [ ] Use `SeedSequence(entropy=root_seed, spawn_key=(batch_index,))`. Verify distinct child streams and equivalence to `SeedSequence(root_seed).spawn(K)[i]`. Reject ambiguous or incomplete seed inputs. Preserve the existing standalone result contract.
-- [ ] POST returns HTTP 201 with the campaign ID and a replayable root seed. Store the campaign and all jobs in one database transaction. Test that validation returns 422 without side effects, a database failure leaves no partial campaign, and enqueueing starts only after commit.
-- [ ] GET returns 404 for an unknown ID. Report completed/total progress and a status derived from the batch rows. Any failed batch takes precedence. All completed means completed, all queued means queued, and other active combinations mean running.
-- [ ] Mark incomplete results partial. Until the first completion, return zero counts and leave sample-dependent statistics undefined. Thereafter sum transmitted and absorbed photons from completed batches, then compute transmission fraction, observed standard error, analytic transmission and z-score. Check a case with unequal batch sizes and a failed batch.
-- [ ] Process two campaigns with identical parameters, batch count and root seed in opposite orders. Compare scientific totals, check them against the individual jobs, and exercise the transparent-slab edge case.
-- [ ] Use a migrated test database, run focused and full suites for each layer, and verify a complete campaign through Compose. Record actual responses and counts. Commit and push directly to main and verify CI.
+- [x] Split 1,003 photons across four batches as 251, 251, 251 and 250. Assign the remainder to the earliest batch indices. Enforce positive sizes, at most 1,000 batches and the existing 50-million-photon limit per job.
+- [x] Use `SeedSequence(entropy=root_seed, spawn_key=(batch_index,))`. Verify distinct child streams and equivalence to `SeedSequence(root_seed).spawn(K)[i]`. Reject ambiguous or incomplete seed inputs. Preserve the existing standalone result contract.
+- [x] POST returns HTTP 201 with the campaign ID and a replayable root seed. Store the campaign and all jobs in one database transaction. Test that validation returns 422 without side effects, a database failure leaves no partial campaign, and enqueueing starts only after commit.
+- [x] GET returns 404 for an unknown ID. Report completed/total progress and a status derived from the batch rows. Any failed batch takes precedence. All completed means completed, all queued means queued, and other active combinations mean running.
+- [x] Mark incomplete results partial. Until the first completion, return zero counts and leave sample-dependent statistics undefined. Thereafter sum transmitted and absorbed photons from completed batches, then compute transmission fraction, observed standard error, analytic transmission and z-score. Check a case with unequal batch sizes and a failed batch.
+- [x] Process two campaigns with identical parameters, batch count and root seed in opposite orders. Compare scientific totals, check them against the individual jobs, and exercise the transparent-slab edge case.
+- [x] Use a migrated test database, run focused and full suites for each layer, and verify a complete campaign through Compose. Record actual responses and counts. Commit and push directly to main and verify CI.
 
 ### Concepts
 
@@ -39,9 +39,27 @@ Submit one photon attenuation campaign, distribute its photons exactly across in
 The Day 3 schema already supplies the indexed campaign foreign key. Confirm the test database is at `0002_campaigns`. Convert the stored decimal root seed to an exact Python integer before building job JSON. Register the new router before the static root mount. Document the existing failure window if Redis becomes unavailable after commit, including the possibility that only some IDs reached the queue.
 
 ## Done
+
+Delivered seeded batch execution, exact splitting, campaign submission and retrieval. The API derives status and pooled statistics from the jobs visible to a single batch query. Existing worker claiming, retries and job storage handle each batch.
+
 ## Commits
+
+- `7e26f29` — Batch random streams. 24 focused and 155 full-suite tests passed.
+- `e5f30e5` — Photon accounting and partial statistics. 32 focused and 163 full-suite tests passed.
+- `3dc0979` — Campaign API and worker integration. 43 focused and 174 full-suite tests passed.
 ## Explanation
 ## Measured results
+
+Using two worker containers and a fresh PostgreSQL volume at migration head, submitted the README example (1,003 photons, four batches, root seed 42, thickness 2 cm, mu 0.5 per cm). The actual POST and final GET responses were:
+
+```jsonl
+{"id":1,"root_seed":42,"n_batches":4}
+{"id":1,"name":null,"job_type":"monte_carlo_attenuation","params":{"mu":0.5,"thickness":2.0},"total_photons":1003,"n_batches":4,"root_seed":42,"status":"completed","progress":{"completed":4,"total":4},"partial":false,"aggregate":{"transmitted":372,"absorbed":631,"transmission_fraction":0.3708873379860419,"std_error":0.015252279319313763,"analytic_transmission":0.36787944117144233,"z_score":0.19754256271028825},"jobs":[{"id":1,"status":"completed","batch_index":0},{"id":2,"status":"completed","batch_index":1},{"id":3,"status":"completed","batch_index":2},{"id":4,"status":"completed","batch_index":3}]}
+```
+
+The PostgreSQL integration test processed one campaign's jobs in ascending order and its replay in descending order. Both aggregates matched exactly and both agreed with the summed stored results. Database rollback and partial Redis publication were also exercised.
 ## Problems & decisions
+
+Campaigns accept unsigned 64-bit root seeds. Standalone jobs retain their existing seed behavior. A failed batch takes precedence in campaign status, while only completed batches contribute photons. Redis publication follows database commit. If publication stops midway, the error includes the committed campaign ID. A client retry creates a separate campaign.
 ## Carry-over
 ## Ideas for later
