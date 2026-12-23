@@ -16,7 +16,7 @@ import numpy as np
 
 def validate_attenuation_parameters(
     input_data: dict[str, Any] | None,
-) -> tuple[int, float, float, int | None]:
+) -> tuple[int, float, float, int | np.random.SeedSequence | None]:
     """Return validated photon count, thickness, mu and optional seed."""
     params = {} if input_data is None else input_data
     if not isinstance(params, dict):
@@ -27,6 +27,14 @@ def validate_attenuation_parameters(
     seed = params.get("seed")
     if "seed" in params and (type(seed) is not int or seed < 0):
         raise ValueError("seed must be a nonnegative integer.")
+    if "root_seed" in params or "batch_index" in params:
+        root = params.get("root_seed")
+        index = params.get("batch_index")
+        if "seed" in params or type(root) is not int or not 0 <= root < 2**64:
+            raise ValueError("Batch seeding requires an unsigned 64-bit root_seed and no seed.")
+        if type(index) is not int or not 0 <= index < 2**32:
+            raise ValueError("batch_index must be an unsigned 32-bit integer.")
+        seed = np.random.SeedSequence(root, spawn_key=(index,))
 
     def coefficient(name: str) -> float:
         value = params.get(name, 1.0)
@@ -74,7 +82,9 @@ def monte_carlo_attenuation(input_data: dict[str, Any] | None = None) -> dict[st
     absorption = -math.expm1(-optical_depth)
     sigma = math.sqrt(analytic) * math.sqrt(absorption / n)
     return {
-        "n_photons": n, "thickness": thickness, "mu": mu, "seed": seed,
+        "n_photons": n, "thickness": thickness, "mu": mu,
+        **({"root_seed": seed.entropy, "batch_index": seed.spawn_key[0]}
+           if isinstance(seed, np.random.SeedSequence) else {"seed": seed}),
         "transmitted": transmitted, "absorbed": n - transmitted,
         "transmission_fraction": fraction,
         "std_error": math.sqrt(fraction * (1 - fraction) / n),

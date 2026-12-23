@@ -44,6 +44,32 @@ def test_distinct_seeds():
     assert monte_carlo_attenuation({"seed": 7})["transmitted"] != monte_carlo_attenuation({"seed": 42})["transmitted"]
 
 
+def test_batch_streams_match_spawn():
+    from app.compute import validate_attenuation_parameters
+
+    draws = []
+    for index, child in enumerate(np.random.SeedSequence(42).spawn(4)):
+        params = {"root_seed": 42, "batch_index": index, "n_photons": 1000}
+        stream = validate_attenuation_parameters(params)[3]
+        sample = np.random.default_rng(stream).random(8)
+        np.testing.assert_array_equal(sample, np.random.default_rng(child).random(8))
+        draws.append(tuple(sample))
+        result = monte_carlo_attenuation(params)
+        assert result["transmitted"] == int((np.random.default_rng(child).standard_exponential(1000) > 1).sum())
+        assert (result["root_seed"], result["batch_index"]) == (42, index)
+        json.dumps(result, allow_nan=False)
+    assert len(set(draws)) == 4
+
+
+@pytest.mark.parametrize("params", [
+    {"root_seed": 1}, {"batch_index": 1}, {"root_seed": 1, "batch_index": 0, "seed": 1},
+    {"root_seed": 2**64, "batch_index": 0}, {"root_seed": 0, "batch_index": -1},
+])
+def test_invalid_batch_seeding(params):
+    with pytest.raises(ValueError):
+        monte_carlo_attenuation(params)
+
+
 @pytest.mark.parametrize(("mu", "count", "path"), [(0, 10, None), (1000, 0, 0.001)])
 def test_limiting_cases(mu, count, path):
     result = monte_carlo_attenuation({"mu": mu, "n_photons": 10, "seed": 4})
