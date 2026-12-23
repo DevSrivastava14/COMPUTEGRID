@@ -43,6 +43,51 @@ Added a frozen jobs baseline and a reversible campaign migration. Both services 
 - `d25b26b` — Migrated startup and CI. All 60 API/worker tests and all 149 tests passed. [GitHub Actions](https://github.com/DevSrivastava14/COMPUTEGRID/actions/runs/51119496512) passed.
 
 ## Explanation
+
+### Big picture
+
+Think of a lab logbook that has years of individual measurements. The lab starts grouping new measurements by experiment. Adding an optional experiment number lets old records keep their meaning. ComputeGrid now does this with jobs and campaigns. Each job remains a unit a worker can claim. A campaign describes a larger simulation that can span many jobs.
+
+### Concepts and worked example
+
+Suppose a researcher requests 1,000 photons in four equal batches. One campaign can record the material parameters, the total of 1,000, the batch count of four and the root seed. Each of the four future 250-photon jobs can carry the same campaign ID. A foreign key makes PostgreSQL reject an ID that refers to a missing campaign. An index on that column helps find a campaign's jobs. A standalone job leaves the column null. Day 4 will implement splitting, deriving a distinct random stream per batch, and aggregating counts across completed jobs.
+
+### Code walkthrough
+
+- `requirements.txt` supplies Alembic. `alembic.ini` locates the revision directory, `alembic/env.py` connects using the application's database settings and model metadata, and `alembic/script.py.mako` supplies the template for future revisions.
+- `0001_jobs_baseline.py` describes the original jobs table, including its generated primary key and defaults. On an empty database, Alembic executes its upgrade. On a verified existing jobs database, stamping this revision records work the original application already performed. Stamping alone does not inspect the schema.
+- In `0002_campaigns.py`, `upgrade()` creates the campaigns table and adds the nullable, indexed foreign key. `downgrade()` removes the index, constraint, column and campaign table in dependency order. It retains job rows but discards campaign records and membership.
+- `app/models.py` maps both tables for SQLAlchemy. The campaign root seed uses exact decimal storage with 20 digits and zero fractional digits. The largest unsigned 64-bit seed is 18,446,744,073,709,551,615, which exceeds the signed PostgreSQL BIGINT limit. `tests/test_campaign_schema.py` reloads that value from PostgreSQL, checks both kinds of job and verifies that a missing campaign triggers a foreign-key violation.
+- The `Dockerfile` packages the migrations. In `docker-compose.yml`, the migration service waits for PostgreSQL, runs through the latest revision, and exits. Both API and worker require a successful exit. Previously `app/main.py` ran `create_all()` at API startup. That could create missing tables but could leave an existing jobs table without the new column. CI now runs the migration and checks for schema differences before pytest.
+- `README.md` documents fresh setup and legacy adoption. `PROGRESS.md` tracks completion, and the measurements below record what happened on the disposable copies.
+
+### How to verify it yourself
+
+From the repository with the project environment activated:
+
+```powershell
+python -m alembic history
+python -m alembic current
+python -m alembic check
+```
+
+History lists the revisions shipped in the code. Current reads the revision recorded in the configured database. On a migrated database, expect `0002_campaigns (head)`; check should find no new upgrade operations. The original legacy database still needs the adoption steps in the README.
+
+### Gotchas
+
+An already-correct row count can hide a changed value. In the migration rehearsal we compared every original job field, ordered by ID, across all 344 copied rows. A separate fresh Compose run verified that the API and worker could still complete a standalone job.
+
+### Interview questions
+
+- **Why use migrations for a running platform?** A revision defines the precise change from one schema to the next and gives each database a record of which changes it has applied.
+- **Why make campaign membership optional?** Old and new standalone jobs remain valid, and PostgreSQL still enforces every populated reference.
+- **What does today's implementation prove?** The platform can store campaigns, preserve existing jobs and start services on the migrated schema. Parallel campaign execution and scaling measurements are later milestones.
+- **Can rollback recover a deleted campaign?** Downgrading removes the campaign data. Re-upgrading recreates its structure. Recovering prior campaign records requires a backup.
+
+**Check your understanding**
+
+1. On an old database whose jobs schema matches the baseline, why stamp revision 0001 and then upgrade to 0002?
+2. How does PostgreSQL distinguish a valid standalone job from a job that refers to a missing campaign?
 ## Measured results
 
 1. Restored a jobs-only PostgreSQL dump into a disposable database. Compared its schema-only dump with a fresh `python -m alembic upgrade 0001_jobs_baseline` database. Column definitions matched by name, including defaults, identity and primary key.
@@ -55,3 +100,11 @@ Added a frozen jobs baseline and a reversible campaign migration. Both services 
 The legacy table stored retry_count last. Its column definition matched the baseline. The application accesses fields by name. Campaign root seeds use NUMERIC(20,0) because signed BIGINT cannot represent the upper half of the generated 64-bit range. Adoption and rollback were rehearsed on copies.
 ## Carry-over
 ## Ideas for later
+
+## Glossary
+
+- **Revision** — one versioned database change.
+- **Head** — the latest revision in this migration history.
+- **Stamp** — record a revision as applied without executing its migration.
+- **Foreign key** — a database rule requiring a referenced row to exist for a populated key.
+- **Root seed** — the starting value from which a campaign can derive repeatable batch random streams.
