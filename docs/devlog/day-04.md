@@ -1,6 +1,6 @@
 # Day 04 — Reproducible Monte Carlo campaigns (2026-12-23)
 
-**Phase:** 2 | **Branch:** `main` | **Status:** In progress
+**Phase:** 2 | **Branch:** `main` | **Status:** Closed on 2026-12-23
 
 ## Plan
 
@@ -44,9 +44,15 @@ Delivered seeded batch execution, exact splitting, campaign submission and retri
 
 ## Commits
 
+- `293169c` — Day 4 plan.
+
 - `7e26f29` — Batch random streams. 24 focused and 155 full-suite tests passed.
 - `e5f30e5` — Photon accounting and partial statistics. 32 focused and 163 full-suite tests passed.
 - `3dc0979` — Campaign API and worker integration. 43 focused and 174 full-suite tests passed.
+- `a24dcef` — Campaign documentation and live results.
+- `504558a` — Day 4 walkthrough.
+- Tag `day-04` identifies the closing commit.
+
 ## Explanation
 
 ### Big picture
@@ -93,8 +99,13 @@ A failed job makes the campaign status failed. Counts from successful jobs remai
 **Check your understanding**
 
 1. If a different worker retries batch 2, which two values let it reconstruct the same random stream?
+   The campaign root seed (42 here) and the zero-based batch index (2) identify the child stream. With the same generator, any worker can replay it.
 2. If only the 250-photon batch has finished and 90 photons crossed, what transmission fraction should the partial result report?
+   The observed fraction is 90/250 = 0.36, or 36%. Progress is 1 of 4 batches and `partial` is true.
+
 ## Measured results
+
+The closing run migrated a fresh PostgreSQL database to `0002_campaigns` and found no schema drift. All 174 tests passed in 2.96 seconds with the two existing dependency deprecation warnings.
 
 Using two worker containers and a fresh PostgreSQL volume at migration head, submitted the README example (1,003 photons, four batches, root seed 42, thickness 2 cm, mu 0.5 per cm). The actual POST and final GET responses were:
 
@@ -108,7 +119,10 @@ The PostgreSQL integration test processed one campaign's jobs in ascending order
 
 Campaigns accept unsigned 64-bit root seeds. Standalone jobs retain their existing seed behavior. A failed batch takes precedence in campaign status, while only completed batches contribute photons. Redis publication follows database commit. If publication stops midway, the error includes the committed campaign ID. A client retry creates a separate campaign.
 ## Carry-over
+All Day 4 and Phase 2 acceptance criteria are complete. Day 5 begins the worker-scaling benchmark harness.
+
 ## Ideas for later
+None recorded.
 
 ## Glossary
 

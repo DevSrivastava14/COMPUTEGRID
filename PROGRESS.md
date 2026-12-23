@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 4 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 174 passed, 2 warnings (Day 4 build)
+**Current day:** 4 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 174 passed, 2 warnings (Day 4 close)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -10,7 +10,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
 | [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
 | [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Closed | 2026-12-23 | 37015d0 through tag `day-03` | Migrations verified locally, in Compose and CI |
-| [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | In progress | 2026-12-23 | 7e26f29 through 3dc0979 | Verified through Compose with four completed batches |
+| [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Closed | 2026-12-23 | 293169c through tag `day-04` | Phase 2 complete |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -57,10 +57,12 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | 2026-12-22 | Photon transmission | 377 of 1,000 | Seed 42, thickness 2 cm, mu 0.5 per cm | [Day 1 example](docs/devlog/day-01.md#concepts) |
 | 2026-12-22 | Day 2 closing suite | 147 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 2 results](docs/devlog/day-02.md#measured-results) |
 | 2026-12-23 | Day 3 closing suite | 149 passed, 2 warnings | Fresh local PostgreSQL database at migration head | [Day 3 devlog](docs/devlog/day-03.md) |
+| 2026-12-23 | Day 4 closing suite | 174 passed, 2 warnings | Fresh local PostgreSQL database at migration head | [Day 4 results](docs/devlog/day-04.md#measured-results) |
 
 ## Verified claims ledger
 | Claim | Evidence (file / commit / plot) | Verified on |
 |-------|----------------------------------|-------------|
+| Opposite batch execution orders produced identical aggregates in the worker integration test. A two-worker Compose campaign accounted for all 1,003 photons across four batches. | [Integration tests](tests/test_campaign_api.py) and [live result](docs/devlog/day-04.md#measured-results) | 2026-12-23 |
 | All original fields of 344 copied jobs survived campaign schema upgrade, downgrade and re-upgrade. | [Day 3 migration rehearsal](docs/devlog/day-03.md#measured-results) | 2026-12-22 |
 | An HTTP submission completed through Redis and a Compose worker. Job 48 returned the seeded result of 377 transmitted and 623 absorbed. | [Recorded POST and GET responses](docs/devlog/day-02.md#measured-results) | 2026-12-22 |
 | Replaying a generated seed reproduces the scientific results. Transmission agrees with Beer-Lambert within four theoretical standard errors for three fixed test seeds. | [Workload tests](tests/test_monte_carlo.py), c2a5eb9 | 2026-12-22 |
