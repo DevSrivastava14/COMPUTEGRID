@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 3 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 149 passed, 2 warnings (Day 3 close)
+**Current day:** 4 | **Current phase:** 2 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 149 passed, 2 warnings (Day 3 close)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -10,6 +10,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [01](docs/devlog/day-01.md) | 1 · Monte Carlo core and unit tests | Closed | 2026-12-22 | c2a5eb9, aab9ffd, tag `day-01` | Core and tests complete |
 | [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
 | [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Closed | 2026-12-23 | 37015d0 through tag `day-03` | Migrations verified locally, in Compose and CI |
+| [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Planned | 2026-12-23 | — | Start from the verified Day 3 schema |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
