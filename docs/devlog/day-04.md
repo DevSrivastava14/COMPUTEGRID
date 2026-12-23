@@ -48,6 +48,52 @@ Delivered seeded batch execution, exact splitting, campaign submission and retri
 - `e5f30e5` — Photon accounting and partial statistics. 32 focused and 163 full-suite tests passed.
 - `3dc0979` — Campaign API and worker integration. 43 focused and 174 full-suite tests passed.
 ## Explanation
+
+### Big picture
+
+Imagine two lab assistants sharing a tray of samples. Each sample needs to be counted once, each assistant needs distinct observations, and the final percentage must give every sample equal weight. A ComputeGrid campaign does this for a simulated experiment. The campaign records the whole request. Each batch is an ordinary job that a worker can claim and retry.
+
+### Concepts and worked example
+
+The submitted campaign had 1,003 photons, four batches and root seed 42. Integer division gives 250 photons per batch with three left over. Giving one extra photon to each of the first three batch indices yields 251, 251, 251 and 250. Two worker containers can process those four jobs as capacity becomes available.
+
+The root seed is the shared starting value for deriving streams. A worker reconstructs its batch's stream from both the root and the batch index using `SeedSequence(entropy=root_seed, spawn_key=(batch_index,))`. A retry of batch 2 therefore repeats batch 2's draws even on another worker. Starting every batch directly from seed 42 would repeat the same sequence and overstate how many independent samples the campaign contains. Replay assumes the same parameters, batch count and NumPy environment.
+
+The live result was 372 transmitted and 631 absorbed. The transmission fraction was 372/1,003 = 37.09%. For this 2 cm slab with mu = 0.5 per cm, Beer-Lambert predicts 36.79%. The difference was about 0.20 theoretical standard errors. In a smaller example, if one batch transmits 3 of 3 and another 0 of 2, pooling gives 3/5 = 60%. Averaging their percentages gives 50% because that calculation gives unequal-sized batches equal weight.
+
+### Code walkthrough
+
+- `app/compute.py` validates the two batch seed fields, creates the child stream and returns its replay information. `attenuation_statistics` gives individual jobs and campaigns the same formulas.
+- `app/campaigns.py` implements integer splitting in `split_photons`. In `summarize_batches`, every job contributes to progress and status, and each completed job contributes its transmitted and absorbed counts. Before any batch finishes, the sampled fraction, standard error and z-score are null. The analytic prediction already exists.
+- `app/schemas.py` checks the campaign request. `app/routers/campaigns.py` writes the campaign and jobs in one PostgreSQL transaction, then queues the committed IDs in Redis. Its GET route retrieves a progress snapshot and optionally individual job IDs. `app/main.py` registers the routes ahead of the static UI.
+- `tests/test_monte_carlo.py` compares actual draws with NumPy's spawned children. `tests/test_campaigns.py` covers exact splits, unequal weights and partial results. `tests/test_campaign_api.py` executes workers in opposite orders, compares their totals, and exercises rollback, enqueue failure and HTTP validation.
+- `README.md` documents the endpoints and a runnable request. `PROGRESS.md` records Phase 2 progress, and this devlog preserves the observed responses.
+
+### How to verify it yourself
+
+From the repository with a migrated test database configured, run the campaign tests. With the updated Compose API running on its default port, the next two commands submit the recorded example and read its current progress. Repeat the GET until the campaign completes.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_monte_carlo.py tests/test_campaigns.py tests/test_campaign_api.py
+$campaign = Invoke-RestMethod -Method Post -Uri http://localhost:8000/campaigns -ContentType application/json -Body '{"total_photons":1003,"n_batches":4,"root_seed":42,"params":{"thickness":2,"mu":0.5}}'
+Invoke-RestMethod -Uri "http://localhost:8000/campaigns/$($campaign.id)?include_jobs=true" | ConvertTo-Json -Depth 5
+```
+
+### Gotchas
+
+A failed job makes the campaign status failed. Counts from successful jobs remain available with `partial: true`. The denominator is the number of photons those completed jobs actually processed. The live run demonstrated distributed execution. Measuring speedup requires timing the same work at multiple worker counts.
+
+### Interview questions
+
+- **Why assign a stream to a batch?** A batch has a stable index across retries and worker schedules, so its samples can be replayed.
+- **How did you verify scheduling independence?** The integration test processed two identically configured campaigns in opposite orders. Their aggregates matched each other and their stored job counts.
+- **What happens if the fourth job insert fails?** The PostgreSQL transaction rolls back the campaign and the preceding inserts. Enqueueing starts only after commit.
+- **What happens if the fourth Redis push fails?** The rows are committed and earlier pushes can already have succeeded. The error includes the campaign ID for inspection. Repeating the POST creates a new campaign.
+
+**Check your understanding**
+
+1. If a different worker retries batch 2, which two values let it reconstruct the same random stream?
+2. If only the 250-photon batch has finished and 90 photons crossed, what transmission fraction should the partial result report?
 ## Measured results
 
 Using two worker containers and a fresh PostgreSQL volume at migration head, submitted the README example (1,003 photons, four batches, root seed 42, thickness 2 cm, mu 0.5 per cm). The actual POST and final GET responses were:
@@ -63,3 +109,10 @@ The PostgreSQL integration test processed one campaign's jobs in ascending order
 Campaigns accept unsigned 64-bit root seeds. Standalone jobs retain their existing seed behavior. A failed batch takes precedence in campaign status, while only completed batches contribute photons. Redis publication follows database commit. If publication stops midway, the error includes the committed campaign ID. A client retry creates a separate campaign.
 ## Carry-over
 ## Ideas for later
+
+## Glossary
+
+- **Campaign** — a simulation request whose work is distributed across batch jobs.
+- **Batch index** — a job's stable position in the campaign split, starting at zero.
+- **Child stream** — a reproducible random sequence derived from the campaign root seed and batch index.
+- **Partial aggregate** — statistics calculated from the batches that have completed successfully so far.
