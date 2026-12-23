@@ -1,7 +1,9 @@
 from datetime import datetime
-from typing import Any, Optional, Self
-from pydantic import BaseModel, ConfigDict, model_validator
+import secrets
+from typing import Any, Literal, Optional, Self
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.campaigns import split_photons
 from app.compute import validate_attenuation_parameters
 
 
@@ -28,3 +30,29 @@ class JobResponse(JobBase):
     completed_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CampaignParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    thickness: float = 1.0
+    mu: float = 1.0
+
+    @model_validator(mode="after")
+    def validate_physics(self) -> Self:
+        validate_attenuation_parameters(self.model_dump())
+        return self
+
+
+class CampaignCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    name: str | None = Field(default=None, max_length=255)
+    job_type: Literal["monte_carlo_attenuation"] = "monte_carlo_attenuation"
+    params: CampaignParameters = Field(default_factory=CampaignParameters)
+    total_photons: int
+    n_batches: int
+    root_seed: int = Field(default_factory=lambda: secrets.randbits(64), ge=0, lt=2**64)
+
+    @model_validator(mode="after")
+    def validate_sizes(self) -> Self:
+        split_photons(self.total_photons, self.n_batches)
+        return self

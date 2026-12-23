@@ -6,12 +6,13 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.redis_client import redis_client
-from app.routers import jobs
+from app.routers import campaigns, jobs
 
 
 app = FastAPI(title="ComputeGrid")
 
 app.include_router(jobs.router)
+app.include_router(campaigns.router)
 
 
 @app.get("/health")
