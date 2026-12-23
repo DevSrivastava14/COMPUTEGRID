@@ -77,21 +77,31 @@ def monte_carlo_attenuation(input_data: dict[str, Any] | None = None) -> dict[st
             distances = rng.standard_exponential(min(chunk_size, n - offset))
             transmitted += int(np.count_nonzero(distances > optical_depth))
 
-    fraction = transmitted / n
-    analytic = math.exp(-optical_depth)
-    absorption = -math.expm1(-optical_depth)
-    sigma = math.sqrt(analytic) * math.sqrt(absorption / n)
     return {
         "n_photons": n, "thickness": thickness, "mu": mu,
         **({"root_seed": seed.entropy, "batch_index": seed.spawn_key[0]}
            if isinstance(seed, np.random.SeedSequence) else {"seed": seed}),
         "transmitted": transmitted, "absorbed": n - transmitted,
+        **attenuation_statistics(transmitted, n, optical_depth),
+        "mean_free_path": mean_free_path,
+        "runtime_seconds": time.perf_counter() - start,
+    }
+
+
+def attenuation_statistics(transmitted: int, n: int, optical_depth: float) -> dict:
+    """Evaluate sampling statistics for the photons represented by the counts."""
+    analytic = math.exp(-optical_depth)
+    if n == 0:
+        return {"transmission_fraction": None, "std_error": None,
+                "analytic_transmission": analytic, "z_score": None}
+    fraction = transmitted / n
+    absorption = -math.expm1(-optical_depth)
+    sigma = math.sqrt(analytic) * math.sqrt(absorption / n)
+    return {
         "transmission_fraction": fraction,
         "std_error": math.sqrt(fraction * (1 - fraction) / n),
         "analytic_transmission": analytic,
         "z_score": (fraction - analytic) / sigma if sigma else 0.0,
-        "mean_free_path": mean_free_path,
-        "runtime_seconds": time.perf_counter() - start,
     }
 
 
