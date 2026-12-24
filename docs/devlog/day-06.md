@@ -1,6 +1,6 @@
 # Day 06 — Measure worker scaling (2026-12-24)
 
-**Phase:** 3 | **Branch:** `main` | **Status:** In progress
+**Phase:** 3 | **Branch:** `main` | **Status:** Closed on 2026-12-25
 
 ## Plan
 
@@ -39,11 +39,17 @@ Ran the full Compose experiment, validated the scientific counts and generated b
 
 ## Commits
 
+- `da544d0` — Day 6 experiment plan.
+
 - `7a3f2fd` — Full raw experiment. Nine existing harness tests and all 183 existing tests passed.
 - `a1609b0` — Analysis, figures and development-only plotting dependency. Eight focused and all 191 tests passed.
 - `65a32e3` — Published the measurements, interpretation and progress ledger.
 
+- `1b54d80` — Day 6 walkthrough and interpretation.
+- Tag `day-06` identifies the closing commit.
+
 ## Explanation
+
 
 ### Big picture
 
@@ -94,12 +100,17 @@ The second command reads the saved experiment, prints the table and regenerates 
 2. If one four-worker run took 7.27 seconds and the eight-worker median was 6.46 seconds, what can you accurately claim about which configuration was fastest?
 ## Measured results
 
+On 2026-12-25, the closing check reproduced the published table and both plots from the committed JSON. Both regenerated images matched the saved pixels. A fresh PostgreSQL database reached `0002_campaigns` with no schema drift. All 191 tests passed in 3.02 seconds with the two existing dependency deprecation warnings.
+
 The [raw data](../../benchmarks/results/scaling-20261224T173049628142Z.json) contain four warm-ups and twelve measured campaigns. All sixteen returned 1,177,211,947 transmitted and 2,022,788,053 absorbed. Four workers had the lowest observed median, 5.95 seconds (4.18× speedup). At eight workers the median was 6.46 seconds (3.85×). The ranges overlap. All hardware, sample ranges and efficiency values are recorded in the benchmark report.
 ## Problems & decisions
 
 The two- and four-worker efficiency estimates exceed 100% relative to the measured one-worker baseline. Per-batch compute times varied across configurations. The runner collected end-to-end timings and job timestamps; attributing differences to particular hardware or database resources requires separate instrumentation.
 ## Carry-over
+All Phase 3 acceptance criteria are complete. Day 7 starts with a queue-wait latency baseline on the existing polling worker.
+
 ## Ideas for later
+None recorded.
 
 ## Glossary
 

@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 6 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 191 passed, 2 warnings (Day 6 build)
+**Current day:** 6 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 191 passed, 2 warnings (Day 6 close)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -12,7 +12,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Closed | 2026-12-23 | 37015d0 through tag `day-03` | Migrations verified locally, in Compose and CI |
 | [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Closed | 2026-12-23 | 293169c through tag `day-04` | Phase 2 complete |
 | [05](docs/devlog/day-05.md) | 3 · Worker-scaling benchmark harness | Closed | 2026-12-24 | b01f7b5 through tag `day-05` | Smoke and calibration verified |
-| [06](docs/devlog/day-06.md) | 3 · Worker-scaling experiment and analysis | In progress | 2026-12-24 | 7a3f2fd, a1609b0 | Four workers had the lowest observed median |
+| [06](docs/devlog/day-06.md) | 3 · Worker-scaling experiment and analysis | Closed | 2026-12-25 | da544d0 through tag `day-06` | Phase 3 complete |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -62,11 +62,13 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | 2026-12-23 | Day 3 closing suite | 149 passed, 2 warnings | Fresh local PostgreSQL database at migration head | [Day 3 devlog](docs/devlog/day-03.md) |
 | 2026-12-23 | Day 4 closing suite | 174 passed, 2 warnings | Fresh local PostgreSQL database at migration head | [Day 4 results](docs/devlog/day-04.md#measured-results) |
 | 2026-12-24 | Day 5 closing suite | 183 passed, 2 warnings | Fresh local PostgreSQL database at migration head | [Day 5 results](docs/devlog/day-05.md#measured-results) |
+| 2026-12-25 | Day 6 closing suite | 191 passed, 2 warnings | Fresh local PostgreSQL database at migration head | [Day 6 results](docs/devlog/day-06.md#measured-results) |
 | 2026-12-24 | Median worker compute time per 50-million-photon batch | 0.377 s | i5-13420H, 8 physical / 12 logical cores, Windows 11, 16,857,817,088 bytes RAM, Docker 12 CPUs / 8,166,977,536 bytes, one worker, three measured repeats | [Calibration JSON](benchmarks/results/scaling-20261224T162316578604Z.json) |
 
 ## Verified claims ledger
 | Claim | Evidence (file / commit / plot) | Verified on |
 |-------|----------------------------------|-------------|
+| Four workers had the lowest observed median time for this fixed 3.2-billion-photon campaign on the benchmark host, at 5.95 seconds and 4.18× the one-worker speed. | [Report and raw data](docs/benchmarks.md) | 2026-12-25 |
 | One- and two-worker smoke configurations reproduced the same counts for 10,000 photons across eight batches. | [Smoke JSON](benchmarks/results/scaling-20261224T162212878564Z.json) | 2026-12-24 |
 | Opposite batch execution orders produced identical aggregates in the worker integration test. A two-worker Compose campaign accounted for all 1,003 photons across four batches. | [Integration tests](tests/test_campaign_api.py) and [live result](docs/devlog/day-04.md#measured-results) | 2026-12-23 |
 | All original fields of 344 copied jobs survived campaign schema upgrade, downgrade and re-upgrade. | [Day 3 migration rehearsal](docs/devlog/day-03.md#measured-results) | 2026-12-22 |
