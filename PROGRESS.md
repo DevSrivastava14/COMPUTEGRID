@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 5 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 174 passed, 2 warnings (Day 4 close)
+**Current day:** 5 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 183 passed, 2 warnings (Day 5 build)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -11,7 +11,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [02](docs/devlog/day-02.md) | 1 · Monte Carlo workload integration | Closed | 2026-12-22 | ac0b05e through 44e1210, tag `day-02` | Verified in Compose, job 48 |
 | [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Closed | 2026-12-23 | 37015d0 through tag `day-03` | Migrations verified locally, in Compose and CI |
 | [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Closed | 2026-12-23 | 293169c through tag `day-04` | Phase 2 complete |
-| [05](docs/devlog/day-05.md) | 3 · Worker-scaling benchmark harness | Planned | 2026-12-24 | — | Verify the measurement procedure with a small Compose run |
+| [05](docs/devlog/day-05.md) | 3 · Worker-scaling benchmark harness | In progress | 2026-12-24 | 44a14a2, d96d94c | Smoke and calibration verified |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -28,7 +28,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 - [x] Pass all tests and document the API in the README.
 
 ### Phase 3: Scaling
-- [ ] Reproduce the benchmark with one command and record raw results and hardware.
+- [x] Reproduce the benchmark with one command and record raw results and hardware.
 - [ ] Generate speedup and efficiency plots from committed data.
 - [ ] Document methods, measured results and limits in `docs/benchmarks.md`.
 

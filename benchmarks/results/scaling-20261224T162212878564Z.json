@@ -1,0 +1,343 @@
+{
+  "label": "smoke",
+  "utc": "20261224T162212878564Z",
+  "argv": [
+    "--label",
+    "smoke",
+    "--workers",
+    "1",
+    "2",
+    "--batches",
+    "8",
+    "--total-photons",
+    "10000",
+    "--repeats",
+    "1"
+  ],
+  "settings": {
+    "workers": [
+      1,
+      2
+    ],
+    "batches": 8,
+    "total_photons": 10000,
+    "repeats": 1,
+    "root_seed": 42,
+    "poll": 0.2,
+    "timeout": 900,
+    "label": "smoke",
+    "output_dir": "results"
+  },
+  "campaign": {
+    "total_photons": 10000,
+    "n_batches": 8,
+    "root_seed": 42,
+    "params": {
+      "mu": 0.5,
+      "thickness": 2.0
+    }
+  },
+  "thread_limits": {
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1,
+    "MKL_NUM_THREADS": 1
+  },
+  "warmups": [
+    {
+      "campaign_id": 1,
+      "elapsed_seconds": 2.068785499999649,
+      "counts": {
+        "transmitted": 3736,
+        "absorbed": 6264
+      },
+      "last_job_completed_at": "2026-12-24T16:22:39.899364Z",
+      "jobs": [
+        {
+          "id": 1,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.681121Z",
+          "completed_at": "2026-12-24T16:22:39.736174Z",
+          "runtime_seconds": 0.0004919379999819284
+        },
+        {
+          "id": 2,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.756602Z",
+          "completed_at": "2026-12-24T16:22:39.771210Z",
+          "runtime_seconds": 0.00043479300001081356
+        },
+        {
+          "id": 3,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.782326Z",
+          "completed_at": "2026-12-24T16:22:39.795295Z",
+          "runtime_seconds": 0.0002960390000055213
+        },
+        {
+          "id": 4,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.806260Z",
+          "completed_at": "2026-12-24T16:22:39.817927Z",
+          "runtime_seconds": 0.0003420049999931507
+        },
+        {
+          "id": 5,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.831407Z",
+          "completed_at": "2026-12-24T16:22:39.842635Z",
+          "runtime_seconds": 0.0003195280000056755
+        },
+        {
+          "id": 6,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.850223Z",
+          "completed_at": "2026-12-24T16:22:39.861607Z",
+          "runtime_seconds": 0.00032325900002661
+        },
+        {
+          "id": 7,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.868565Z",
+          "completed_at": "2026-12-24T16:22:39.878723Z",
+          "runtime_seconds": 0.00026022800000191637
+        },
+        {
+          "id": 8,
+          "created_at": "2026-12-24T16:22:37.912612Z",
+          "started_at": "2026-12-24T16:22:39.889471Z",
+          "completed_at": "2026-12-24T16:22:39.899364Z",
+          "runtime_seconds": 0.0002514429999962431
+        }
+      ],
+      "workers": 1,
+      "iteration": 0
+    },
+    {
+      "campaign_id": 3,
+      "elapsed_seconds": 0.7186430000001565,
+      "counts": {
+        "transmitted": 3736,
+        "absorbed": 6264
+      },
+      "last_job_completed_at": "2026-12-24T16:22:47.679616Z",
+      "jobs": [
+        {
+          "id": 17,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.516906Z",
+          "completed_at": "2026-12-24T16:22:47.567729Z",
+          "runtime_seconds": 0.00027316000000610074
+        },
+        {
+          "id": 18,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.580271Z",
+          "completed_at": "2026-12-24T16:22:47.588474Z",
+          "runtime_seconds": 0.0002939029999993181
+        },
+        {
+          "id": 19,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.594766Z",
+          "completed_at": "2026-12-24T16:22:47.602585Z",
+          "runtime_seconds": 0.00028138900000840295
+        },
+        {
+          "id": 20,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.611065Z",
+          "completed_at": "2026-12-24T16:22:47.620374Z",
+          "runtime_seconds": 0.0003148940000130551
+        },
+        {
+          "id": 21,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.629724Z",
+          "completed_at": "2026-12-24T16:22:47.638732Z",
+          "runtime_seconds": 0.0003004980000014257
+        },
+        {
+          "id": 22,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.647959Z",
+          "completed_at": "2026-12-24T16:22:47.655179Z",
+          "runtime_seconds": 0.00029085700001019177
+        },
+        {
+          "id": 23,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.661754Z",
+          "completed_at": "2026-12-24T16:22:47.668827Z",
+          "runtime_seconds": 0.00025754800000754585
+        },
+        {
+          "id": 24,
+          "created_at": "2026-12-24T16:22:47.001328Z",
+          "started_at": "2026-12-24T16:22:47.674223Z",
+          "completed_at": "2026-12-24T16:22:47.679616Z",
+          "runtime_seconds": 0.0001745290000201294
+        }
+      ],
+      "workers": 2,
+      "iteration": 0
+    }
+  ],
+  "samples": [
+    {
+      "campaign_id": 2,
+      "elapsed_seconds": 1.6718738999989,
+      "counts": {
+        "transmitted": 3736,
+        "absorbed": 6264
+      },
+      "last_job_completed_at": "2026-12-24T16:22:42.008359Z",
+      "jobs": [
+        {
+          "id": 9,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:41.904007Z",
+          "completed_at": "2026-12-24T16:22:41.911420Z",
+          "runtime_seconds": 0.00022012100001234103
+        },
+        {
+          "id": 10,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:41.918057Z",
+          "completed_at": "2026-12-24T16:22:41.925309Z",
+          "runtime_seconds": 0.0001715120000085335
+        },
+        {
+          "id": 11,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:41.931617Z",
+          "completed_at": "2026-12-24T16:22:41.938293Z",
+          "runtime_seconds": 0.0002748409999924206
+        },
+        {
+          "id": 12,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:41.945750Z",
+          "completed_at": "2026-12-24T16:22:41.952415Z",
+          "runtime_seconds": 0.0001855839999791442
+        },
+        {
+          "id": 13,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:41.958508Z",
+          "completed_at": "2026-12-24T16:22:41.965194Z",
+          "runtime_seconds": 0.0001804450000122415
+        },
+        {
+          "id": 14,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:41.972183Z",
+          "completed_at": "2026-12-24T16:22:41.978544Z",
+          "runtime_seconds": 0.00018355800000335876
+        },
+        {
+          "id": 15,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:41.986242Z",
+          "completed_at": "2026-12-24T16:22:41.993861Z",
+          "runtime_seconds": 0.0005224490000159676
+        },
+        {
+          "id": 16,
+          "created_at": "2026-12-24T16:22:40.484880Z",
+          "started_at": "2026-12-24T16:22:42.001177Z",
+          "completed_at": "2026-12-24T16:22:42.008359Z",
+          "runtime_seconds": 0.0003155139999932999
+        }
+      ],
+      "workers": 1,
+      "iteration": 1
+    },
+    {
+      "campaign_id": 4,
+      "elapsed_seconds": 1.5403261999999813,
+      "counts": {
+        "transmitted": 3736,
+        "absorbed": 6264
+      },
+      "last_job_completed_at": "2026-12-24T16:22:49.826099Z",
+      "jobs": [
+        {
+          "id": 25,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.686897Z",
+          "completed_at": "2026-12-24T16:22:49.702897Z",
+          "runtime_seconds": 0.00031029400000193164
+        },
+        {
+          "id": 26,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.710683Z",
+          "completed_at": "2026-12-24T16:22:49.718371Z",
+          "runtime_seconds": 0.00026141399999346504
+        },
+        {
+          "id": 27,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.726249Z",
+          "completed_at": "2026-12-24T16:22:49.734264Z",
+          "runtime_seconds": 0.00028269899999600057
+        },
+        {
+          "id": 28,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.743845Z",
+          "completed_at": "2026-12-24T16:22:49.750712Z",
+          "runtime_seconds": 0.00038911400000074536
+        },
+        {
+          "id": 29,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.760343Z",
+          "completed_at": "2026-12-24T16:22:49.770646Z",
+          "runtime_seconds": 0.00032349299999623327
+        },
+        {
+          "id": 30,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.780149Z",
+          "completed_at": "2026-12-24T16:22:49.789281Z",
+          "runtime_seconds": 0.00045472600001517094
+        },
+        {
+          "id": 31,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.799207Z",
+          "completed_at": "2026-12-24T16:22:49.808607Z",
+          "runtime_seconds": 0.00036189100001138286
+        },
+        {
+          "id": 32,
+          "created_at": "2026-12-24T16:22:48.364946Z",
+          "started_at": "2026-12-24T16:22:49.816678Z",
+          "completed_at": "2026-12-24T16:22:49.826099Z",
+          "runtime_seconds": 0.0003736200000048484
+        }
+      ],
+      "workers": 2,
+      "iteration": 1
+    }
+  ],
+  "status": "complete",
+  "hardware": {
+    "host": {
+      "physical_cores": 8,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "ram_bytes": 16857817088,
+      "os": "Windows-11-10.0.26300-SP0",
+      "logical_cores": 12
+    },
+    "docker": {
+      "cpus": 12,
+      "memory_bytes": 8166977536
+    }
+  },
+  "expected_counts": {
+    "transmitted": 3736,
+    "absorbed": 6264
+  }
+}

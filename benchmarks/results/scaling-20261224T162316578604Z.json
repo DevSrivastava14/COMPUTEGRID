@@ -1,0 +1,145 @@
+{
+  "label": "calibration",
+  "utc": "20261224T162316578604Z",
+  "argv": [
+    "--label",
+    "calibration",
+    "--workers",
+    "1",
+    "--batches",
+    "1",
+    "--total-photons",
+    "50000000",
+    "--repeats",
+    "3"
+  ],
+  "settings": {
+    "workers": [
+      1
+    ],
+    "batches": 1,
+    "total_photons": 50000000,
+    "repeats": 3,
+    "root_seed": 42,
+    "poll": 0.2,
+    "timeout": 900,
+    "label": "calibration",
+    "output_dir": "results"
+  },
+  "campaign": {
+    "total_photons": 50000000,
+    "n_batches": 1,
+    "root_seed": 42,
+    "params": {
+      "mu": 0.5,
+      "thickness": 2.0
+    }
+  },
+  "thread_limits": {
+    "OMP_NUM_THREADS": 1,
+    "OPENBLAS_NUM_THREADS": 1,
+    "MKL_NUM_THREADS": 1
+  },
+  "warmups": [
+    {
+      "campaign_id": 1,
+      "elapsed_seconds": 1.388231299999461,
+      "counts": {
+        "transmitted": 18393837,
+        "absorbed": 31606163
+      },
+      "last_job_completed_at": "2026-12-24T16:23:41.652098Z",
+      "jobs": [
+        {
+          "id": 1,
+          "created_at": "2026-12-24T16:23:40.328392Z",
+          "started_at": "2026-12-24T16:23:41.156823Z",
+          "completed_at": "2026-12-24T16:23:41.652098Z",
+          "runtime_seconds": 0.44276257399999963
+        }
+      ],
+      "workers": 1,
+      "iteration": 0
+    }
+  ],
+  "samples": [
+    {
+      "campaign_id": 2,
+      "elapsed_seconds": 1.9937931999993452,
+      "counts": {
+        "transmitted": 18393837,
+        "absorbed": 31606163
+      },
+      "last_job_completed_at": "2026-12-24T16:23:44.129405Z",
+      "jobs": [
+        {
+          "id": 2,
+          "created_at": "2026-12-24T16:23:42.208704Z",
+          "started_at": "2026-12-24T16:23:43.663249Z",
+          "completed_at": "2026-12-24T16:23:44.129405Z",
+          "runtime_seconds": 0.455623686000024
+        }
+      ],
+      "workers": 1,
+      "iteration": 1
+    },
+    {
+      "campaign_id": 3,
+      "elapsed_seconds": 1.8132045999991533,
+      "counts": {
+        "transmitted": 18393837,
+        "absorbed": 31606163
+      },
+      "last_job_completed_at": "2026-12-24T16:23:46.499500Z",
+      "jobs": [
+        {
+          "id": 3,
+          "created_at": "2026-12-24T16:23:44.913562Z",
+          "started_at": "2026-12-24T16:23:46.140096Z",
+          "completed_at": "2026-12-24T16:23:46.499500Z",
+          "runtime_seconds": 0.3502142469999967
+        }
+      ],
+      "workers": 1,
+      "iteration": 2
+    },
+    {
+      "campaign_id": 4,
+      "elapsed_seconds": 1.7941164999974717,
+      "counts": {
+        "transmitted": 18393837,
+        "absorbed": 31606163
+      },
+      "last_job_completed_at": "2026-12-24T16:23:48.892605Z",
+      "jobs": [
+        {
+          "id": 4,
+          "created_at": "2026-12-24T16:23:47.155395Z",
+          "started_at": "2026-12-24T16:23:48.509575Z",
+          "completed_at": "2026-12-24T16:23:48.892605Z",
+          "runtime_seconds": 0.376520572000004
+        }
+      ],
+      "workers": 1,
+      "iteration": 3
+    }
+  ],
+  "status": "complete",
+  "hardware": {
+    "host": {
+      "physical_cores": 8,
+      "cpu_model": "13th Gen Intel(R) Core(TM) i5-13420H",
+      "ram_bytes": 16857817088,
+      "os": "Windows-11-10.0.26300-SP0",
+      "logical_cores": 12
+    },
+    "docker": {
+      "cpus": 12,
+      "memory_bytes": 8166977536
+    }
+  },
+  "expected_counts": {
+    "transmitted": 18393837,
+    "absorbed": 31606163
+  }
+}
