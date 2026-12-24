@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 5 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 183 passed, 2 warnings (Day 5 close)
+**Current day:** 6 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 183 passed, 2 warnings (Day 5 close)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -12,6 +12,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Closed | 2026-12-23 | 37015d0 through tag `day-03` | Migrations verified locally, in Compose and CI |
 | [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Closed | 2026-12-23 | 293169c through tag `day-04` | Phase 2 complete |
 | [05](docs/devlog/day-05.md) | 3 · Worker-scaling benchmark harness | Closed | 2026-12-24 | b01f7b5 through tag `day-05` | Smoke and calibration verified |
+| [06](docs/devlog/day-06.md) | 3 · Worker-scaling experiment and analysis | Planned | 2026-12-24 | — | Measure end-to-end campaign time at 1, 2, 4 and 8 workers |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
