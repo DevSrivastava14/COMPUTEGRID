@@ -1,6 +1,6 @@
 # Day 05 — Build the worker-scaling benchmark (2026-12-24)
 
-**Phase:** 3 | **Branch:** `main` | **Status:** In progress
+**Phase:** 3 | **Branch:** `main` | **Status:** Closed on 2026-12-24
 
 ## Plan
 
@@ -39,9 +39,14 @@ The existing worker service already supports replicas because it has neither a f
 Added worker thread controls, a standard-library benchmark command and tests for warm-up exclusion, input defaults, replica checks, failed campaigns, deadlines and photon accounting. The two raw artifacts were parsed after the live runs. See [benchmark commands and conditions](../benchmarks.md).
 ## Commits
 
+- `b01f7b5` — Day 5 plan.
+
 - `44a14a2` — Worker thread limits verified inside the container. All 174 existing tests passed.
 - `d96d94c` — Harness and tests. Nine focused and 183 full-suite tests passed, with the two existing dependency warnings.
 - `45206e4` — Benchmark guide, smoke and calibration evidence.
+
+- `8bb3f80` — Benchmark walkthrough and timing definitions.
+- Tag `day-05` identifies the closing commit.
 
 ## Explanation
 
@@ -91,12 +96,17 @@ python benchmarks/run_scaling.py --label smoke --workers 1 2 --batches 8 --total
 2. At eight workers, why keep the total photon count and batch count identical to the one-worker run?
 ## Measured results
 
+The closing run migrated a fresh PostgreSQL database to `0002_campaigns`. Alembic found no schema drift and all 183 tests passed in 5.11 seconds with the two existing dependency deprecation warnings. Reading back the committed JSON confirmed the recorded counts and the calibration median.
+
 The [smoke run](../../benchmarks/results/scaling-20261224T162212878564Z.json) produced two excluded warm-ups and two measured samples across one and two workers. All four campaigns accounted for 10,000 photons with identical counts. The [calibration](../../benchmarks/results/scaling-20261224T162316578604Z.json) produced one excluded warm-up and three measured samples at 50 million photons per batch. Median worker compute time was 0.377 seconds. Both artifacts contain the Windows host inventory, Docker limits, workload, client timings and server job timestamps.
 ## Problems & decisions
 
 The maximum legal batch stayed below one second on this machine. Day 6 will use 64 maximum-size batches and report end-to-end campaign scaling, including queue polling and shared service costs. No benchmark-specific Python dependency was required.
 ## Carry-over
+Day 5 acceptance criteria are complete. Day 6 will collect three measured repeats at each of 1, 2, 4 and 8 workers, compare median client elapsed times and plot speedup and efficiency.
+
 ## Ideas for later
+None recorded.
 
 ## Glossary
 
