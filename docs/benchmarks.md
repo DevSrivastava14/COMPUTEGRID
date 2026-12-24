@@ -1,5 +1,32 @@
 # Worker scaling benchmark
 
+### Full experiment — 24 December 2026
+
+Four workers had the lowest observed median end-to-end time: **5.95 seconds** for 3.2 billion photons across 64 jobs, compared with **24.90 seconds** for one worker. All four warm-ups and twelve measured campaigns returned 1,177,211,947 transmitted and 2,022,788,053 absorbed. Each configuration used the same root seed (42), material parameters and batch split. [Raw campaign and job measurements](../benchmarks/results/scaling-20261224T173049628142Z.json)
+
+| Workers | Median (s) | Range (s) | Speedup | Efficiency |
+|---:|---:|---:|---:|---:|
+| 1 | 24.90 | 23.88–25.02 | 1.00× | 100.0% |
+| 2 | 10.71 | 10.22–11.89 | 2.33× | 116.3% |
+| 4 | 5.95 | 5.55–7.27 | 4.18× | 104.6% |
+| 8 | 6.46 | 6.00–6.68 | 3.85× | 48.2% |
+
+![Measured speedup and ideal linear reference across 1, 2, 4 and 8 workers](validation/scaling-speedup.png)
+
+![Measured efficiency relative to the one-worker baseline and 100 percent reference](validation/scaling-efficiency.png)
+
+**Interpretation.** Efficiencies above 100% at two and four workers are ratios of measured client medians. The one-worker baseline includes fixed overhead and run-to-run variation. Individual jobs also ran at different speeds: across the 192 measured job records per configuration, the median compute times were 0.341, 0.280, 0.310 and 0.687 seconds per batch for 1, 2, 4 and 8 workers respectively. Extra concurrency at eight coincided with slower per-job computation. Its median campaign time was about 9% longer than at four, though the three-run ranges overlap.
+
+**Conditions and limits.** Windows 11, Intel Core i5-13420H, eight physical and twelve logical cores, 16,857,817,088 bytes of host RAM. Docker reported twelve CPUs and 8,166,973,440 bytes of memory during this experiment. Workers, API, Redis and PostgreSQL shared the machine. Idle workers can sleep for two seconds, and the client polls at 0.2-second intervals. CPU scheduling, memory bandwidth, polling and database contention are plausible contributors. The experiment collected no utilization, thermal or lock traces to distinguish them. Each group ran once in ascending worker-count order with three measured repeats, so background activity and run order may affect the comparison.
+
+**Reproduce.** Run the harness for new data, or regenerate the published table and both figures from the committed JSON:
+
+```powershell
+python benchmarks/run_scaling.py
+python -m pip install -r requirements-dev.txt
+python benchmarks/plot_scaling.py benchmarks/results/scaling-20261224T173049628142Z.json
+```
+
 Run these commands from the repository with Python 3.13 and Docker Compose v2 available. The runner uses the Python standard library. Docker Desktop must be running on Windows or macOS. Host inventory uses PowerShell CIM on Windows, sysctl on macOS and lscpu on Linux. The live checks below were run on Windows.
 
 ### Reproduce the Day 5 checks
@@ -15,7 +42,7 @@ Each invocation builds an isolated Compose project, binds its API to a random lo
 
 The client starts a monotonic clock immediately before POST and stops it when a GET first reports completion. This includes HTTP, database, queue and worker costs and the delay until the client observes completion. The default poll interval is 0.2 seconds. Per-job creation, start and completion timestamps and compute runtimes are retrieved afterward. Compare server timestamps with one another. Use the client elapsed time for end-to-end comparisons.
 
-The planned full command is `python benchmarks/run_scaling.py`. Defaults are 1, 2, 4 and 8 workers, 64 batches, 3.2 billion photons, root seed 42, thickness 2 cm and mu 0.5 per cm. The runner discards one warm-up per configuration and records three repeats. For Day 6 compare median elapsed times for the same workload. Speedup is the one-worker median divided by the N-worker median. Efficiency is speedup divided by N.
+The full run used the defaults: 1, 2, 4 and 8 workers, 64 batches, 3.2 billion photons, root seed 42, thickness 2 cm and mu 0.5 per cm. The runner discards one warm-up per configuration and records three repeats. Speedup is the one-worker median divided by the N-worker median. Efficiency is speedup divided by N, expressed as a percentage in the table.
 
 ### Smoke and calibration observations
 

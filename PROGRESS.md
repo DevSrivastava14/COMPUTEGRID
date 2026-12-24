@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 6 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 183 passed, 2 warnings (Day 5 close)
+**Current day:** 6 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 191 passed, 2 warnings (Day 6 build)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -12,7 +12,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [03](docs/devlog/day-03.md) | 2 · Alembic baseline and campaign schema | Closed | 2026-12-23 | 37015d0 through tag `day-03` | Migrations verified locally, in Compose and CI |
 | [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Closed | 2026-12-23 | 293169c through tag `day-04` | Phase 2 complete |
 | [05](docs/devlog/day-05.md) | 3 · Worker-scaling benchmark harness | Closed | 2026-12-24 | b01f7b5 through tag `day-05` | Smoke and calibration verified |
-| [06](docs/devlog/day-06.md) | 3 · Worker-scaling experiment and analysis | Planned | 2026-12-24 | — | Measure end-to-end campaign time at 1, 2, 4 and 8 workers |
+| [06](docs/devlog/day-06.md) | 3 · Worker-scaling experiment and analysis | In progress | 2026-12-24 | 7a3f2fd, a1609b0 | Four workers had the lowest observed median |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -30,8 +30,8 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 
 ### Phase 3: Scaling
 - [x] Reproduce the benchmark with one command and record raw results and hardware.
-- [ ] Generate speedup and efficiency plots from committed data.
-- [ ] Document methods, measured results and limits in `docs/benchmarks.md`.
+- [x] Generate speedup and efficiency plots from committed data.
+- [x] Document methods, measured results and limits in `docs/benchmarks.md`.
 
 ### Phase 4: Blocking dequeue
 - [ ] Collect comparable latency measurements with identical scripts and parameters.
@@ -55,6 +55,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 ## Measured numbers ledger
 | Date | What | Value | Hardware / conditions | Evidence file |
 |------|------|-------|-----------------------|---------------|
+| 2026-12-24 | Median client time for 1 / 2 / 4 / 8 workers | 24.90 / 10.71 / 5.95 / 6.46 s | i5-13420H, 8 physical / 12 logical cores, Windows 11, 16,857,817,088 bytes RAM, Docker 12 CPUs / 8,166,973,440 bytes; 3.2 billion photons, 64 batches, three repeats per configuration | [Full run](benchmarks/results/scaling-20261224T173049628142Z.json) |
 | 2026-12-22 | Closing test suite | 135 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 1 results](docs/devlog/day-01.md#measured-results) |
 | 2026-12-22 | Photon transmission | 377 of 1,000 | Seed 42, thickness 2 cm, mu 0.5 per cm | [Day 1 example](docs/devlog/day-01.md#concepts) |
 | 2026-12-22 | Day 2 closing suite | 147 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 2 results](docs/devlog/day-02.md#measured-results) |
