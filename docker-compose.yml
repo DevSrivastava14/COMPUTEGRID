@@ -50,7 +50,11 @@ services:
   worker:
     build: .
     command: python -m app.worker
-    environment: *app_environment
+    environment:
+      <<: *app_environment
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
     depends_on:
       migrate:
         condition: service_completed_successfully
