@@ -40,8 +40,8 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 - [x] Document the comparison and the risk of a crash between pop and claim.
 
 ### Phase 5: UI (optional)
-- [ ] Run the workload end to end from the UI.
-- [ ] Plot a thickness scan with error bars and the analytic curve.
+- [x] Run the workload end to end from the UI.
+- [x] Plot a thickness scan with error bars and the analytic curve.
 
 ### Phase 6: Validation
 - [ ] Generate both validation plots from committed data and report the measured slope and z-statistics.
