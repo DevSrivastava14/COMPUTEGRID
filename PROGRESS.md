@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 6 | **Current phase:** 3 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 191 passed, 2 warnings (Day 6 close)
+**Current day:** 7 | **Current phase:** 4 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 207 passed, 2 warnings (Day 7 close)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -13,6 +13,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [04](docs/devlog/day-04.md) | 2 · Campaign submission, seeding and aggregation | Closed | 2026-12-23 | 293169c through tag `day-04` | Phase 2 complete |
 | [05](docs/devlog/day-05.md) | 3 · Worker-scaling benchmark harness | Closed | 2026-12-24 | b01f7b5 through tag `day-05` | Smoke and calibration verified |
 | [06](docs/devlog/day-06.md) | 3 · Worker-scaling experiment and analysis | Closed | 2026-12-25 | da544d0 through tag `day-06` | Phase 3 complete |
+| [07](docs/devlog/day-07.md) | 4 · Blocking dequeue with BLPOP and latency benchmark | Closed | 2026-12-26 | feb5823 through tag `day-07` | Phase 4 complete |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -55,6 +56,8 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 ## Measured numbers ledger
 | Date | What | Value | Hardware / conditions | Evidence file |
 |------|------|-------|-----------------------|---------------|
+| 2026-12-26 | Queue-wait latency P50 / P95 / P99: 2 s polling vs. BLPOP (5 s timeout) | 1,049.74 / 1,936.91 / 1,979.56 ms → 11.08 / 16.45 / 21.54 ms | i5-13420H, 8 physical / 12 logical cores, Windows 11, 16,857,817,088 bytes RAM, Docker 12 CPUs / 8,166,977,536 bytes; 1 worker, 200 tiny MC jobs spaced 0.5 s apart, 3 warm-ups | [Baseline](benchmarks/results/latency-baseline-20261226T144319381027Z.json) / [After](benchmarks/results/latency-after-20261226T175610854638Z.json) |
+| 2026-12-26 | Day 7 closing suite | 207 passed, 2 warnings (3.58 s) | Fresh local PostgreSQL database (`computegrid_test`) at migration head | [Day 7 results](docs/devlog/day-07.md#measured-results) |
 | 2026-12-24 | Median client time for 1 / 2 / 4 / 8 workers | 24.90 / 10.71 / 5.95 / 6.46 s | i5-13420H, 8 physical / 12 logical cores, Windows 11, 16,857,817,088 bytes RAM, Docker 12 CPUs / 8,166,973,440 bytes; 3.2 billion photons, 64 batches, three repeats per configuration | [Full run](benchmarks/results/scaling-20261224T173049628142Z.json) |
 | 2026-12-22 | Closing test suite | 135 passed, 2 warnings | Local Windows environment with PostgreSQL | [Day 1 results](docs/devlog/day-01.md#measured-results) |
 | 2026-12-22 | Photon transmission | 377 of 1,000 | Seed 42, thickness 2 cm, mu 0.5 per cm | [Day 1 example](docs/devlog/day-01.md#concepts) |
@@ -68,6 +71,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 ## Verified claims ledger
 | Claim | Evidence (file / commit / plot) | Verified on |
 |-------|----------------------------------|-------------|
+| Replacing the worker's 2 s polling sleep with Redis `BLPOP` (`timeout=5 s`, `socket_timeout=10 s`) reduced median server queue wait from 1,049.74 ms to 11.08 ms (~94.7×) and P99 queue wait from 1,979.56 ms to 21.54 ms (~91.9×) across 200 steady-rate jobs. | [Benchmark report](docs/benchmarks.md), `4560b89` | 2026-12-26 |
 | Four workers had the lowest observed median time for this fixed 3.2-billion-photon campaign on the benchmark host, at 5.95 seconds and 4.18× the one-worker speed. | [Report and raw data](docs/benchmarks.md) | 2026-12-25 |
 | One- and two-worker smoke configurations reproduced the same counts for 10,000 photons across eight batches. | [Smoke JSON](benchmarks/results/scaling-20261224T162212878564Z.json) | 2026-12-24 |
 | Opposite batch execution orders produced identical aggregates in the worker integration test. A two-worker Compose campaign accounted for all 1,003 photons across four batches. | [Integration tests](tests/test_campaign_api.py) and [live result](docs/devlog/day-04.md#measured-results) | 2026-12-23 |
@@ -79,4 +83,4 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 - Existing pre-Alembic databases require one-time baseline verification and adoption before running the updated application.
 
 ## Ideas for later
-- None
+- Add a `queued`-job reconciliation sweep (or `BLMOVE` / Redis Streams consumer groups) to close the pop-before-claim crash window.
