@@ -237,6 +237,63 @@
     .an.hl{color:var(--cyan);border-color:hsl(174deg 60% 25%/0.45);background:hsl(174deg 55% 12%/0.5)}
     .aa{color:var(--tx3);padding:0 1px}
 
+    /* Thickness Scan section */
+    .scan-sec{margin-top:2.25rem}
+    .scan-card{background:var(--bg-s);border:1px solid var(--bd);border-radius:var(--r3);overflow:hidden;box-shadow:var(--sh);transition:border-color 220ms var(--e),box-shadow 220ms var(--e)}
+    .scan-card:hover{border-color:var(--bd-h);box-shadow:var(--sh),var(--gl)}
+    .scan-hd{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1.15rem 1.5rem;border-bottom:1px solid var(--bd)}
+    .scan-hd-l{display:flex;flex-direction:column;gap:2px}
+    .scan-title{font-size:.95rem;font-weight:700;color:var(--tx1);display:flex;align-items:center;gap:8px}
+    .scan-sub{font-size:.74rem;color:var(--tx2)}
+    .scan-body{padding:1.4rem 1.5rem;display:flex;flex-direction:column;gap:1.25rem}
+    .scan-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.85rem;align-items:end}
+    .scan-form .field>label{font-size:.69rem}
+    .scan-form input[type="number"]{padding:.46rem .68rem;font-size:.82rem}
+    .scan-actions{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .presets{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+    .preset-lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
+    .preset-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg-p);color:var(--tx2);font-family:'JetBrains Mono',monospace;font-size:.68rem;cursor:pointer;transition:border-color 180ms var(--e),color 180ms var(--e),background 180ms var(--e)}
+    .preset-btn:hover,.preset-btn:focus-visible{border-color:var(--cyan);color:var(--cyan);background:hsl(174deg 60% 14%/0.35);outline:none}
+    .scan-btn{padding:.68rem 1.35rem;border:none;border-radius:var(--r2);background:linear-gradient(135deg,hsl(248,58%,54%)0%,hsl(174,72%,40%)100%);color:var(--tx1);font-size:.84rem;font-weight:700;cursor:pointer;transition:transform 150ms var(--e),box-shadow 220ms var(--e),filter 220ms var(--e);white-space:nowrap}
+    .scan-btn:hover{transform:translateY(-1px);box-shadow:0 8px 26px hsl(248deg 65% 58%/0.32);filter:brightness(1.08)}
+    .scan-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+    .scan-prog-wrap{display:none;flex-direction:column;gap:.4rem}
+    .scan-prog-row{display:flex;justify-content:space-between;font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--tx2)}
+    .scan-prog-bar{height:6px;border-radius:999px;background:var(--bg-p);border:1px solid var(--bd);overflow:hidden}
+    .scan-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--indigo),var(--cyan));transition:width 220ms var(--e)}
+    .chart-box{position:relative;background:var(--bg-i);border:1px solid var(--bd);border-radius:var(--r2);padding:1rem 1rem .75rem}
+    .chart-legend{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.6rem;font-size:.7rem;color:var(--tx2)}
+    .leg-items{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+    .leg-item{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:.68rem}
+    .leg-line{width:16px;height:2px;background:var(--indigo);border-radius:2px}
+    .leg-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 6px var(--cyan-g)}
+    .leg-dot.ok{background:var(--ok);box-shadow:0 0 6px var(--ok-g)}
+    #scan-svg{width:100%;height:auto;display:block;overflow:visible}
+    .scan-tip{position:absolute;pointer-events:none;display:none;z-index:10;background:hsl(224deg 28% 8%/0.96);border:1px solid var(--cyan-d);border-radius:var(--r1);padding:.5rem .7rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--tx1);box-shadow:var(--sh);line-height:1.5;white-space:nowrap}
+    .scan-kpis{display:none;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.75rem}
+    .kpi{background:var(--bg-p);border:1px solid var(--bd);border-radius:var(--r2);padding:.75rem 1rem}
+    .kpi-l{font-size:.62rem;text-transform:uppercase;letter-spacing:.09em;color:var(--tx3)}
+    .kpi-v{font-size:1rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--tx1);font-variant-numeric:tabular-nums;margin-top:2px}
+    .kpi-s{font-size:.65rem;color:var(--tx3);margin-top:2px}
+    .scan-err{display:none;padding:.75rem 1rem;border-radius:var(--r1);border:1px solid hsl(4deg 60% 42%/0.45);background:hsl(4deg 60% 11%/0.45);color:var(--err);font-size:.76rem;font-family:'JetBrains Mono',monospace}
+    .table-wrap{display:none;overflow:auto;max-inline-size:100%;max-block-size:320px;border:1px solid var(--bd);border-radius:var(--r2);container-type:inline-size}
+    .scan-tbl{width:100%;border-collapse:separate;border-spacing:0;font-family:'JetBrains Mono',monospace;font-size:.74rem;font-variant-numeric:tabular-nums}
+    .scan-tbl caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    .scan-tbl thead{position:sticky;inset-block-start:0;z-index:2;background:var(--bg-p)}
+    .scan-tbl th,.scan-tbl td{padding:.55rem .8rem;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+    .scan-tbl th:first-child,.scan-tbl td:first-child{text-align:left}
+    .scan-tbl thead th{font-size:.63rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
+    .scan-tbl tbody th{position:sticky;inset-inline-start:0;background:var(--bg-s);font-weight:600;color:var(--cyan)}
+    .scan-tbl tbody tr:hover td,.scan-tbl tbody tr:hover th{background:var(--bg-h)}
+    @container (width < 560px){
+      .scan-tbl,.scan-tbl thead,.scan-tbl tbody,.scan-tbl tr,.scan-tbl th,.scan-tbl td{display:block}
+      .scan-tbl thead{display:none}
+      .scan-tbl tr{border-bottom:1px solid var(--bd-h);padding:.4rem 0}
+      .scan-tbl tbody th{position:static;background:transparent;padding:.35rem .8rem}
+      .scan-tbl td{display:flex;justify-content:space-between;text-align:right;border-bottom:none;padding:.22rem .8rem}
+      .scan-tbl td::before{content:attr(data-label);color:var(--tx3);font-size:.65rem;text-transform:uppercase;letter-spacing:.06em}
+    }
+
     /* Footer */
     footer{padding:1rem clamp(1.25rem,5vw,3rem);border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
     .ft-t{font-size:.7rem;color:var(--tx3)}
@@ -415,6 +472,111 @@
     </div>
 
   </div>
+
+  <!-- Thickness Scan (Beer-Lambert Campaign Validation) -->
+  <section class="scan-sec" aria-labelledby="s4lbl">
+    <p id="s4lbl" class="slbl">04 &mdash; Beer&ndash;Lambert Thickness Scan (Campaign API)</p>
+    <div class="scan-card">
+      <div class="scan-hd">
+        <div class="scan-hd-l">
+          <div class="scan-title"><span aria-hidden="true">&#x223F;</span>Interactive Attenuation Curve</div>
+          <p class="scan-sub">Dispatches one <code>POST /campaigns</code> per slab thickness, polls <code>GET /campaigns/{id}</code>, and overlays simulated transmission (&plusmn;1&sigma;) on the analytic <code>exp(&minus;&mu;x)</code> curve.</p>
+        </div>
+        <span class="sbadge" id="scan-badge" aria-live="polite">ready</span>
+      </div>
+
+      <div class="scan-body">
+        <form id="scan-form" class="scan-form" novalidate aria-label="Thickness scan parameters">
+          <div class="field">
+            <label for="scan-mu">Attenuation &mu; (1/cm)</label>
+            <input type="number" id="scan-mu" min="0" max="10" step="0.05" value="0.5" required />
+          </div>
+          <div class="field">
+            <label for="scan-photons">Photons / Point (N)</label>
+            <input type="number" id="scan-photons" min="100" max="5000000" step="100" value="2500" required />
+          </div>
+          <div class="field">
+            <label for="scan-batches">Batches / Campaign</label>
+            <input type="number" id="scan-batches" min="1" max="32" step="1" value="1" required />
+          </div>
+          <div class="field">
+            <label for="scan-xmin">Min x (cm)</label>
+            <input type="number" id="scan-xmin" min="0.05" max="20" step="0.1" value="0.1" required />
+          </div>
+          <div class="field">
+            <label for="scan-xmax">Max x (cm)</label>
+            <input type="number" id="scan-xmax" min="0.2" max="50" step="0.1" value="5.0" required />
+          </div>
+          <div class="field">
+            <label for="scan-points">Points</label>
+            <input type="number" id="scan-points" min="3" max="20" step="1" value="10" required />
+          </div>
+          <div class="field">
+            <label for="scan-seed">Base Root Seed</label>
+            <input type="number" id="scan-seed" min="0" max="9007199254740991" step="1" value="42" required />
+          </div>
+        </form>
+
+        <div class="scan-actions">
+          <div class="presets" role="group" aria-label="Photon count presets">
+            <span class="preset-lbl">Presets:</span>
+            <button type="button" class="preset-btn" data-photons="1000">1k (visible &plusmn;1&sigma;)</button>
+            <button type="button" class="preset-btn" data-photons="2500">2.5k (balanced)</button>
+            <button type="button" class="preset-btn" data-photons="100000">100k (tight fit)</button>
+          </div>
+          <button type="button" id="btn-scan" class="scan-btn"><span aria-hidden="true">&#9654;</span> Run Thickness Scan</button>
+        </div>
+
+        <div id="scan-prog-wrap" class="scan-prog-wrap" aria-live="polite">
+          <div class="scan-prog-row">
+            <span id="scan-prog-label">Submitting campaigns&hellip;</span>
+            <span id="scan-prog-count">0 / 10</span>
+          </div>
+          <div class="scan-prog-bar"><div id="scan-prog-fill" class="scan-prog-fill"></div></div>
+        </div>
+
+        <div id="scan-err" class="scan-err" role="alert"></div>
+
+        <div class="chart-box">
+          <div class="chart-legend">
+            <div class="leg-items">
+              <span class="leg-item"><span class="leg-line"></span>Analytic e<sup>&minus;&mu;x</sup></span>
+              <span class="leg-item"><span class="leg-dot ok"></span>Within &plusmn;1&sigma; (~68% expected)</span>
+              <span class="leg-item"><span class="leg-dot"></span>Simulated p&#770; &plusmn; &sigma;</span>
+            </div>
+            <span class="leg-item" id="chart-meta" style="color:var(--tx3)">Click Run Thickness Scan to simulate</span>
+          </div>
+          <svg id="scan-svg" viewBox="0 0 760 350" role="img" aria-label="Beer-Lambert transmission versus slab thickness chart"></svg>
+          <div id="scan-tip" class="scan-tip" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="scan-kpis" class="scan-kpis">
+          <div class="kpi"><div class="kpi-l">Within &plusmn;1&sigma;</div><div class="kpi-v" id="kpi-1s">&mdash;</div><div class="kpi-s">~68% expected theoretically</div></div>
+          <div class="kpi"><div class="kpi-l">Max |z-score|</div><div class="kpi-v" id="kpi-maxz">&mdash;</div><div class="kpi-s">Values &lt; 4 expected</div></div>
+          <div class="kpi"><div class="kpi-l">Total Photons</div><div class="kpi-v" id="kpi-photons">&mdash;</div><div class="kpi-s">Across all scan campaigns</div></div>
+          <div class="kpi"><div class="kpi-l">Mean Free Path</div><div class="kpi-v" id="kpi-mfp">&mdash;</div><div class="kpi-s">1 / &mu; (cm)</div></div>
+        </div>
+
+        <div id="scan-table-wrap" class="table-wrap" tabindex="0" role="region" aria-labelledby="scan-table-caption">
+          <table class="scan-tbl">
+            <caption id="scan-table-caption">Beer-Lambert thickness scan campaign results</caption>
+            <thead>
+              <tr>
+                <th scope="col">x (cm)</th>
+                <th scope="col">Campaign</th>
+                <th scope="col">Simulated p&#770;</th>
+                <th scope="col">&plusmn;&sigma;</th>
+                <th scope="col">Analytic e<sup>&minus;&mu;x</sup></th>
+                <th scope="col">z-score</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody id="scan-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer role="contentinfo">
@@ -738,6 +900,254 @@ $('#job-form').addEventListener('submit', async e=>{
 
 document.querySelectorAll('input[name="workload"]').forEach(r=>{r.addEventListener('change',()=>{if(r.checked)switchWL(r.value)})});
 switchWL('matrix_stats');
+
+/* ── Thickness Scan (Campaign API + Hand-Rolled SVG Plot) ────────────────── */
+let scanRunId = 0;
+
+function linspace(min, max, n){
+  if(n <= 1) return [min];
+  const step = (max - min) / (n - 1);
+  return Array.from({length: n}, (_, i) => Number((min + i * step).toFixed(4)));
+}
+
+function drawScanChart(mu, xMin, xMax, points){
+  const svg = $('#scan-svg');
+  const tip = $('#scan-tip');
+  tip.style.display = 'none';
+  const W = 760, H = 350;
+  const pad = {t: 18, r: 24, b: 48, l: 58};
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+  const xLo = 0;
+  const xHi = Math.max(xMax * 1.05, xMin + 0.5);
+  const sx = x => pad.l + ((x - xLo) / (xHi - xLo)) * pw;
+  const sy = y => pad.t + (1 - Math.max(0, Math.min(1, y))) * ph;
+
+  let out = `<defs>
+    <linearGradient id="anaFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="hsl(248,72%,66%)" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="hsl(248,72%,66%)" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>`;
+
+  // Horizontal grid + Y ticks
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(yv => {
+    const y = sy(yv);
+    out += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="hsl(224,20%,16%)" stroke-width="1"/>`;
+    out += `<text x="${pad.l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="hsl(212,12%,48%)" font-family="JetBrains Mono,monospace" font-size="11">${yv.toFixed(2)}</text>`;
+  });
+
+  // Vertical grid + X ticks
+  const xTicks = 5;
+  for(let i = 0; i <= xTicks; i++){
+    const xv = xLo + (xHi - xLo) * (i / xTicks);
+    const x = sx(xv);
+    out += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="hsl(224,20%,14%)" stroke-width="1"/>`;
+    out += `<text x="${x.toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle" fill="hsl(212,12%,48%)" font-family="JetBrains Mono,monospace" font-size="11">${xv.toFixed(1)}</text>`;
+  }
+
+  // Axes & labels
+  out += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="hsl(224,20%,28%)" stroke-width="1.2"/>`;
+  out += `<line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="hsl(224,20%,28%)" stroke-width="1.2"/>`;
+  out += `<text x="${pad.l + pw / 2}" y="${H - 8}" text-anchor="middle" fill="hsl(212,16%,68%)" font-family="Inter,sans-serif" font-size="12" font-weight="600">Slab Thickness x (cm)</text>`;
+  out += `<text x="16" y="${pad.t + ph / 2}" text-anchor="middle" fill="hsl(212,16%,68%)" font-family="Inter,sans-serif" font-size="12" font-weight="600" transform="rotate(-90 16 ${pad.t + ph / 2})">Transmission Fraction p</text>`;
+
+  // Analytic exp(-mu * x) curve
+  const samples = 120;
+  const curvePts = [];
+  for(let i = 0; i <= samples; i++){
+    const xv = xLo + (xHi - xLo) * (i / samples);
+    curvePts.push([sx(xv), sy(Math.exp(-mu * xv))]);
+  }
+  const lineD = curvePts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0].toFixed(2)},${pt[1].toFixed(2)}`).join(' ');
+  const areaD = `${lineD} L${sx(xHi).toFixed(2)},${sy(0).toFixed(2)} L${sx(xLo).toFixed(2)},${sy(0).toFixed(2)} Z`;
+  out += `<path d="${areaD}" fill="url(#anaFill)"/>`;
+  out += `<path d="${lineD}" fill="none" stroke="hsl(248,72%,66%)" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+
+  // Simulated points with +-1 sigma error bars
+  points.forEach((pt, idx) => {
+    if(pt.pHat === null) return;
+    const cx = sx(pt.x);
+    const cy = sy(pt.pHat);
+    const yTop = sy(pt.pHat + pt.sigma);
+    const yBot = sy(pt.pHat - pt.sigma);
+    const absZ = Math.abs(pt.z);
+    const color = absZ <= 1 ? 'hsl(145,65%,46%)' : (absZ < 2 ? 'hsl(174,88%,52%)' : (absZ < 4 ? 'hsl(38,92%,58%)' : 'hsl(4,72%,58%)'));
+    out += `<g class="scan-pt" data-idx="${idx}" tabindex="0" style="cursor:pointer">
+      <line x1="${cx.toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yBot.toFixed(1)}" stroke="${color}" stroke-width="1.8" opacity="0.9"/>
+      <line x1="${(cx - 4).toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${(cx + 4).toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="${color}" stroke-width="1.6"/>
+      <line x1="${(cx - 4).toFixed(1)}" y1="${yBot.toFixed(1)}" x2="${(cx + 4).toFixed(1)}" y2="${yBot.toFixed(1)}" stroke="${color}" stroke-width="1.6"/>
+      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.6" fill="${color}" stroke="hsl(224,32%,4%)" stroke-width="1.5"/>
+    </g>`;
+  });
+
+  svg.innerHTML = out;
+
+  const showTip = (el) => {
+    const pt = points[Number(el.dataset.idx)];
+    if(!pt || pt.pHat === null) return;
+    const box = svg.parentElement.getBoundingClientRect();
+    const ptRect = el.querySelector('circle').getBoundingClientRect();
+    tip.innerHTML = `x = ${pt.x.toFixed(2)} cm (Campaign #${pt.campaignId})<br>` +
+      `p&#770; = ${pt.pHat.toFixed(5)} &plusmn; ${pt.sigma.toFixed(5)}<br>` +
+      `e<sup>&minus;&mu;x</sup> = ${pt.analytic.toFixed(5)} &middot; z = ${pt.z >= 0 ? '+' : ''}${pt.z.toFixed(2)}&sigma;`;
+    tip.style.display = 'block';
+    const left = Math.min(box.width - tip.offsetWidth - 8, Math.max(8, ptRect.left - box.left + 12));
+    const top = Math.max(8, ptRect.top - box.top - tip.offsetHeight - 8);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  };
+  svg.querySelectorAll('.scan-pt').forEach(el => {
+    el.addEventListener('mouseenter', () => showTip(el));
+    el.addEventListener('focus', () => showTip(el));
+    el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    el.addEventListener('blur', () => { tip.style.display = 'none'; });
+  });
+}
+
+function renderScanTable(points){
+  const tbody = $('#scan-tbody');
+  tbody.innerHTML = '';
+  points.forEach(pt => {
+    const tr = document.createElement('tr');
+    const zTxt = pt.z === null ? '\u2014' : `${pt.z >= 0 ? '+' : ''}${pt.z.toFixed(2)}\u03C3`;
+    const zColor = pt.z === null ? 'var(--tx3)' : (Math.abs(pt.z) <= 1 ? 'var(--ok)' : (Math.abs(pt.z) < 2 ? 'var(--cyan)' : (Math.abs(pt.z) < 4 ? 'var(--warn)' : 'var(--err)')));
+    tr.innerHTML = `
+      <th scope="row">${pt.x.toFixed(2)}</th>
+      <td data-label="Campaign">${pt.campaignId ? '#' + pt.campaignId : '\u2014'}</td>
+      <td data-label="Simulated">${pt.pHat === null ? '\u2014' : pt.pHat.toFixed(5)}</td>
+      <td data-label="Std Error">${pt.sigma === null ? '\u2014' : '\u00B1' + pt.sigma.toFixed(5)}</td>
+      <td data-label="Analytic">${pt.analytic.toFixed(5)}</td>
+      <td data-label="z-score" style="color:${zColor};font-weight:600">${zTxt}</td>
+      <td data-label="Status">${esc(pt.status)}</td>`;
+    tbody.appendChild(tr);
+  });
+  $('#scan-table-wrap').style.display = 'block';
+}
+
+function updateScanKpis(mu, totalPhotonsPerPoint, points){
+  const done = points.filter(p => p.pHat !== null);
+  if(!done.length) return;
+  const within1s = done.filter(p => Math.abs(p.z) <= 1.0).length;
+  const maxZ = Math.max(...done.map(p => Math.abs(p.z)));
+  $('#kpi-1s').textContent = `${within1s} / ${done.length} (${Math.round((within1s / done.length) * 100)}%)`;
+  $('#kpi-maxz').textContent = `${maxZ.toFixed(2)}\u03C3`;
+  $('#kpi-photons').textContent = fmt(done.length * totalPhotonsPerPoint);
+  $('#kpi-mfp').textContent = mu > 0 ? `${(1 / mu).toFixed(2)} cm` : '\u221E';
+  $('#scan-kpis').style.display = 'grid';
+}
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $('#scan-photons').value = btn.dataset.photons;
+  });
+});
+
+$('#btn-scan').addEventListener('click', async () => {
+  const myRun = ++scanRunId;
+  const mu = Number($('#scan-mu').value);
+  const photons = Number($('#scan-photons').value);
+  const batches = Number($('#scan-batches').value);
+  const xMin = Number($('#scan-xmin').value);
+  const xMax = Number($('#scan-xmax').value);
+  const nPoints = Number($('#scan-points').value);
+  const baseSeed = Number($('#scan-seed').value);
+  const errEl = $('#scan-err');
+  errEl.style.display = 'none';
+
+  if(!(Number.isFinite(mu) && mu >= 0 && Number.isInteger(photons) && photons >= 100 && Number.isInteger(batches) && batches >= 1 && batches <= 32 && xMin > 0 && xMax > xMin && Number.isInteger(nPoints) && nPoints >= 3 && nPoints <= 20 && Number.isInteger(baseSeed) && baseSeed >= 0)){
+    errEl.textContent = 'Check scan parameters: ensure mu >= 0, 0 < min x < max x, 3 <= points <= 20, photons >= 100, and valid seed.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const thicknesses = linspace(xMin, xMax, nPoints);
+  const points = thicknesses.map(x => ({
+    x, campaignId: null, pHat: null, sigma: null, analytic: Math.exp(-mu * x), z: null, status: 'submitting'
+  }));
+
+  const btn = $('#btn-scan');
+  const badge = $('#scan-badge');
+  btn.disabled = true;
+  badge.textContent = 'running';
+  badge.className = 'sbadge s-r';
+  $('#scan-prog-wrap').style.display = 'flex';
+  $('#scan-prog-label').textContent = 'Submitting campaigns\u2026';
+  $('#scan-prog-count').textContent = `0 / ${nPoints}`;
+  $('#scan-prog-fill').style.width = '0%';
+  $('#chart-meta').textContent = `\u03BC = ${mu} cm\u207B\u00B9 \u00B7 N = ${fmt(photons)} / point \u00B7 ${nPoints} campaigns`;
+  drawScanChart(mu, xMin, xMax, points);
+  renderScanTable(points);
+
+  try{
+    for(let i = 0; i < points.length; i++){
+      if(myRun !== scanRunId) return;
+      const res = await fetch('/campaigns', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          name: `ui-thickness-scan-x${points[i].x}`,
+          total_photons: photons,
+          n_batches: batches,
+          root_seed: baseSeed + i,
+          params: {thickness: points[i].x, mu: mu}
+        })
+      });
+      if(!res.ok) throw new Error(await parseErrorMessage(res));
+      const created = await res.json();
+      points[i].campaignId = created.id;
+      points[i].status = 'queued';
+    }
+
+    $('#scan-prog-label').textContent = 'Polling campaigns for completion\u2026';
+    while(myRun === scanRunId){
+      let doneCount = 0;
+      for(const pt of points){
+        if(pt.status === 'completed' || pt.status === 'failed'){
+          doneCount++;
+          continue;
+        }
+        const res = await fetch('/campaigns/' + pt.campaignId);
+        if(!res.ok) throw new Error(await parseErrorMessage(res));
+        const c = await res.json();
+        pt.status = c.status;
+        if(c.status === 'completed' && c.aggregate){
+          pt.pHat = c.aggregate.transmission_fraction;
+          pt.sigma = c.aggregate.std_error;
+          pt.analytic = c.aggregate.analytic_transmission;
+          pt.z = c.aggregate.z_score;
+          doneCount++;
+        }else if(c.status === 'failed'){
+          doneCount++;
+        }
+      }
+      $('#scan-prog-count').textContent = `${doneCount} / ${nPoints}`;
+      $('#scan-prog-fill').style.width = `${Math.round((doneCount / nPoints) * 100)}%`;
+      drawScanChart(mu, xMin, xMax, points);
+      renderScanTable(points);
+      updateScanKpis(mu, photons, points);
+      if(doneCount === nPoints) break;
+      await new Promise(r => setTimeout(r, 250));
+    }
+
+    if(myRun !== scanRunId) return;
+    const anyFailed = points.some(p => p.status === 'failed');
+    badge.textContent = anyFailed ? 'partial' : 'completed';
+    badge.className = anyFailed ? 'sbadge s-err' : 'sbadge s-ok';
+    $('#scan-prog-label').textContent = anyFailed ? 'Scan finished with failed campaign(s)' : 'Scan complete';
+  }catch(err){
+    if(myRun !== scanRunId) return;
+    badge.textContent = 'error';
+    badge.className = 'sbadge s-err';
+    errEl.textContent = err.message;
+    errEl.style.display = 'block';
+  }finally{
+    if(myRun === scanRunId) btn.disabled = false;
+  }
+});
+
+// Draw initial analytic reference curve on load
+drawScanChart(0.5, 0.1, 5.0, []);
 </script>
 </body>
 </html>
