@@ -34,9 +34,9 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 - [x] Document methods, measured results and limits in `docs/benchmarks.md`.
 
 ### Phase 4: Blocking dequeue
-- [ ] Collect comparable latency measurements with identical scripts and parameters.
-- [ ] Use BLPOP, preserve shutdown behavior and pass updated tests.
-- [ ] Document the comparison and the risk of a crash between pop and claim.
+- [x] Collect comparable latency measurements with identical scripts and parameters.
+- [x] Use BLPOP, preserve shutdown behavior and pass updated tests.
+- [x] Document the comparison and the risk of a crash between pop and claim.
 
 ### Phase 5: UI (optional)
 - [ ] Run the workload end to end from the UI.
