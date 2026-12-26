@@ -28,17 +28,19 @@ Multiple worker processes can be started concurrently to process jobs in paralle
 Press Ctrl+C to stop the worker.
 """
 
-import time
 import logging
+import signal
+import threading
+import time
 from datetime import datetime, timezone
 
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 # Reuse the existing queue abstraction.
-# dequeue_job() calls LPOP on "computegrid:jobs" and returns an int or None.
+# dequeue_job_blocking() calls BLPOP on "computegrid:jobs" and returns an int or None on timeout.
 # enqueue_job() calls RPUSH to add a job back to the queue.
-from app.queue import dequeue_job, enqueue_job
+from app.queue import BLPOP_TIMEOUT_SECONDS, dequeue_job_blocking, enqueue_job
 
 # Reuse the existing database infrastructure – no second engine or config.
 # SessionLocal is the SQLAlchemy session factory defined in database.py.
@@ -60,9 +62,6 @@ logger = logging.getLogger(__name__)
 
 # Maximum number of retry attempts before a job transitions permanently to failed.
 MAX_RETRIES = 3
-
-# How long (in seconds) to sleep when the queue is empty before polling again.
-POLL_INTERVAL_SECONDS = 2
 
 
 def claim_job(db: Session, job_id: int) -> bool:
@@ -195,32 +194,39 @@ def process_job(job_id: int) -> None:
         db.close()
 
 
-def run_worker() -> None:
+def run_worker(
+    stop_event: threading.Event | None = None,
+    blpop_timeout: int | float = BLPOP_TIMEOUT_SECONDS,
+) -> None:
     """
     Main worker loop.
 
-    Polls the Redis queue in a tight loop.  When a job ID is available it
-    calls process_job(); when the queue is empty it sleeps for
-    POLL_INTERVAL_SECONDS before trying again.
+    Blocks on Redis BLPOP for up to blpop_timeout seconds waiting for a job ID.
+    When a job ID arrives it calls process_job(); when BLPOP times out it loops
+    again, allowing graceful shutdown via stop_event or KeyboardInterrupt.
     """
-    logger.info("Worker started.  Polling queue every %ds …", POLL_INTERVAL_SECONDS)
+    logger.info("Worker started. Waiting on Redis queue with BLPOP (timeout=%ss) …", blpop_timeout)
 
-    while True:
-        # dequeue_job() uses LPOP – non-blocking, returns None if queue is empty.
-        job_id = dequeue_job()
+    while stop_event is None or not stop_event.is_set():
+        job_id = dequeue_job_blocking(timeout=blpop_timeout)
 
         if job_id is not None:
             process_job(job_id)
         else:
-            # Queue is empty – wait a bit before polling again.
-            logger.debug("Queue empty, sleeping %ds …", POLL_INTERVAL_SECONDS)
-            time.sleep(POLL_INTERVAL_SECONDS)
+            logger.debug("Queue empty after %ss BLPOP timeout; checking again …", blpop_timeout)
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 # Allows running the worker directly:  python -m app.worker
 if __name__ == "__main__":
+    _stop = threading.Event()
+
+    def _handle_shutdown(signum, _frame):
+        logger.info("Worker received signal %s; shutting down after current wait …", signum)
+        _stop.set()
+
+    signal.signal(signal.SIGTERM, _handle_shutdown)
     try:
-        run_worker()
+        run_worker(stop_event=_stop)
     except KeyboardInterrupt:
         logger.info("Worker stopped by user (KeyboardInterrupt).")

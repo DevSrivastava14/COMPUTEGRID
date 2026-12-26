@@ -58,6 +58,7 @@ def mock_redis(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     mock.ping.return_value = True
     mock.rpush.return_value = 1
     mock.lpop.return_value = None
+    mock.blpop.return_value = None
 
     monkeypatch.setattr("app.redis_client.redis_client", mock)
     monkeypatch.setattr("app.queue.redis_client", mock)

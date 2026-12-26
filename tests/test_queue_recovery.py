@@ -31,7 +31,14 @@ from redis.exceptions import RedisError
 from sqlalchemy.orm import Session
 
 from app.models import Job
-from app.queue import JOB_QUEUE_KEY, dequeue_job, enqueue_job
+from app.queue import (
+    BLPOP_TIMEOUT_SECONDS,
+    JOB_QUEUE_KEY,
+    dequeue_job,
+    dequeue_job_blocking,
+    enqueue_job,
+)
+from app.redis_client import redis_client
 from app.recovery import STALE_JOB_TIMEOUT_MINUTES, find_stale_jobs, recover_stale_job
 
 
@@ -145,6 +152,46 @@ class TestDequeueJob:
 class TestQueueKeyConstant:
     def test_job_queue_key_value(self):
         assert JOB_QUEUE_KEY == "computegrid:jobs"
+
+
+class TestDequeueJobBlocking:
+    def test_blocking_dequeue_returns_job_id_as_int(self, mock_redis: MagicMock):
+        mock_redis.blpop.return_value = (JOB_QUEUE_KEY, "42")
+        result = dequeue_job_blocking(timeout=5)
+        assert result == 42
+        assert isinstance(result, int)
+        mock_redis.blpop.assert_called_once_with(JOB_QUEUE_KEY, timeout=5)
+
+    def test_blocking_dequeue_returns_none_on_timeout(self, mock_redis: MagicMock):
+        mock_redis.blpop.return_value = None
+        assert dequeue_job_blocking(timeout=2) is None
+        mock_redis.blpop.assert_called_once_with(JOB_QUEUE_KEY, timeout=2)
+
+    def test_blocking_dequeue_rejects_non_positive_timeout(self, mock_redis: MagicMock):
+        with pytest.raises(ValueError):
+            dequeue_job_blocking(timeout=0)
+        with pytest.raises(ValueError):
+            dequeue_job_blocking(timeout=-1)
+
+    def test_blocking_dequeue_propagates_redis_error(self, mock_redis: MagicMock):
+        mock_redis.blpop.side_effect = RedisError("down")
+        with pytest.raises(RedisError):
+            dequeue_job_blocking(timeout=5)
+
+    def test_blocking_dequeue_logs_job_id(
+        self, mock_redis: MagicMock, caplog: pytest.LogCaptureFixture
+    ):
+        mock_redis.blpop.return_value = (JOB_QUEUE_KEY, "42")
+        with caplog.at_level(logging.INFO):
+            dequeue_job_blocking(timeout=5)
+        assert any(
+            "job_id=42" in record.message and "dequeued (blocking)" in record.message
+            for record in caplog.records
+        )
+
+    def test_redis_socket_timeout_exceeds_blpop_timeout(self):
+        socket_timeout = redis_client.connection_pool.connection_kwargs.get("socket_timeout")
+        assert socket_timeout is None or socket_timeout > BLPOP_TIMEOUT_SECONDS
 
 
 # ---------------------------------------------------------------------------

@@ -26,6 +26,7 @@ Covers:
 """
 
 import logging
+import threading
 from datetime import datetime, timezone
 from unittest.mock import patch, MagicMock
 
@@ -34,7 +35,7 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.models import Job
-from app.worker import MAX_RETRIES, claim_job, process_job
+from app.worker import MAX_RETRIES, claim_job, process_job, run_worker
 
 
 # ---------------------------------------------------------------------------
@@ -460,3 +461,46 @@ class TestProcessJobSkipBehavior:
             mock_enq.assert_not_called()
         finally:
             _cleanup(None, jid)
+
+
+# ---------------------------------------------------------------------------
+# run_worker() – BLPOP loop behavior
+# ---------------------------------------------------------------------------
+
+
+class TestRunWorker:
+    def test_immediate_job_dispatched_and_loop_stops(self):
+        stop = threading.Event()
+
+        def fake_blpop(timeout):
+            stop.set()
+            return 123
+
+        with (
+            patch("app.worker.dequeue_job_blocking", side_effect=fake_blpop) as mock_deq,
+            patch("app.worker.process_job") as mock_proc,
+        ):
+            run_worker(stop_event=stop, blpop_timeout=3)
+
+        mock_deq.assert_called_once_with(timeout=3)
+        mock_proc.assert_called_once_with(123)
+
+    def test_timeout_path_skips_process_and_checks_shutdown(self):
+        stop = threading.Event()
+        calls = 0
+
+        def fake_blpop(timeout):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                stop.set()
+            return None
+
+        with (
+            patch("app.worker.dequeue_job_blocking", side_effect=fake_blpop) as mock_deq,
+            patch("app.worker.process_job") as mock_proc,
+        ):
+            run_worker(stop_event=stop, blpop_timeout=2)
+
+        assert mock_deq.call_count == 2
+        mock_proc.assert_not_called()
