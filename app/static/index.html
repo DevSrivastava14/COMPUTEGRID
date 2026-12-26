@@ -119,9 +119,11 @@
     .wl-ico.teal{background:hsl(174,55%,16%);color:var(--cyan)}
     .wl-ico.purple{background:hsl(248,48%,18%);color:var(--indigo)}
     .wl-ico.blue{background:hsl(214,55%,16%);color:var(--sapphire)}
+    .wl-ico.amber{background:hsl(38,58%,16%);color:var(--warn)}
     .wl-card.sel .wl-ico.teal{background:hsl(174,58%,20%);box-shadow:0 0 14px var(--cyan-g)}
     .wl-card.sel .wl-ico.purple{background:hsl(248,50%,22%);box-shadow:0 0 14px var(--indigo-g)}
     .wl-card.sel .wl-ico.blue{background:hsl(214,55%,20%);box-shadow:0 0 12px hsl(214deg 82% 62%/0.2)}
+    .wl-card.sel .wl-ico.amber{background:hsl(38,62%,20%);box-shadow:0 0 14px hsl(38deg 92% 58%/0.22)}
     .wl-body{flex:1;min-width:0}
     .wl-name{font-size:.85rem;font-weight:600;color:var(--tx1)}
     .wl-desc{font-size:.73rem;color:var(--tx3);margin-top:2px;line-height:1.45}
@@ -148,6 +150,19 @@
     input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none}
     input[type="number"]:hover:not(:focus){border-color:var(--bd-h)}
     input[type="number"]:focus{border-color:var(--cyan-d);box-shadow:0 0 0 3px hsl(174deg 80% 50%/0.12)}
+    input[type="number"]:user-invalid{border-color:var(--err);box-shadow:0 0 0 3px hsl(4deg 72% 58%/0.16)}
+    .mc-banner{display:none;padding:1rem 1.35rem;border-bottom:1px solid var(--bd);background:linear-gradient(135deg,hsl(174deg 40% 10%/0.45),hsl(248deg 40% 12%/0.35))}
+    .mc-b-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.65rem}
+    .mc-b-title{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--tx2)}
+    .zpill{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:600;padding:2px 9px;border-radius:20px;border:1px solid var(--bd)}
+    .zpill.z-ok{color:var(--ok);border-color:hsl(145deg 55% 32%/0.45);background:hsl(145deg 55% 10%/0.45)}
+    .zpill.z-warn{color:var(--warn);border-color:hsl(38deg 80% 42%/0.45);background:hsl(38deg 80% 11%/0.45)}
+    .zpill.z-err{color:var(--err);border-color:hsl(4deg 60% 42%/0.45);background:hsl(4deg 60% 11%/0.45)}
+    .mc-bar-track{position:relative;height:10px;border-radius:999px;background:var(--bg-p);border:1px solid var(--bd);overflow:visible;margin:.35rem 0 .45rem}
+    .mc-bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan-d),var(--cyan));transition:width 320ms var(--e)}
+    .mc-bar-marker{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--indigo);box-shadow:0 0 8px var(--indigo);border-radius:2px}
+    .mc-bar-legend{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;font-size:.68rem;font-family:'JetBrains Mono',monospace;color:var(--tx2);font-variant-numeric:tabular-nums}
+    .rc-val{font-size:1.1rem;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--tx1);line-height:1.2;font-variant-numeric:tabular-nums}
     .slider-row{display:flex;align-items:center;gap:10px}
     input[type="range"]{flex:1;cursor:pointer;outline:none;border:none;height:4px}
     .slider-val{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:500;color:var(--cyan);min-width:4.5ch;text-align:right}
@@ -257,7 +272,7 @@
     <h1 id="h1">Submit a <span class="grad">Computation</span></h1>
     <p class="hero-sub">Select a workload, configure parameters, and dispatch it to the distributed worker grid. Jobs are queued in Redis, executed by NumPy workers, and results persisted in PostgreSQL.</p>
     <div class="stats" aria-label="Platform statistics">
-      <div class="stat"><span class="stat-n"><span class="ac">3</span></span><span class="stat-l">Workload Types</span></div>
+      <div class="stat"><span class="stat-n"><span class="ac">4</span></span><span class="stat-l">Workload Types</span></div>
       <div class="sdiv" aria-hidden="true"></div>
       <div class="stat"><span class="stat-n">117</span><span class="stat-l">Passing Tests</span></div>
       <div class="sdiv" aria-hidden="true"></div>
@@ -314,6 +329,17 @@
                 <div class="wl-radio" aria-hidden="true"></div>
               </label>
 
+              <label class="wl-card" for="wl-mc">
+                <input type="radio" id="wl-mc" name="workload" value="monte_carlo_attenuation" />
+                <div class="wl-ico amber" aria-hidden="true">&gamma;</div>
+                <div class="wl-body">
+                  <div class="wl-name">Monte Carlo Attenuation</div>
+                  <div class="wl-desc">Simulate seeded photon transmission through an absorbing slab and validate against Beer&ndash;Lambert.</div>
+                  <div class="wl-meta"><span class="wl-chip">monte_carlo_attenuation</span><span class="wl-est">seeded &middot; exp(&minus;&mu;x)</span></div>
+                </div>
+                <div class="wl-radio" aria-hidden="true"></div>
+              </label>
+
             </div>
           </fieldset>
         </section>
@@ -359,6 +385,7 @@
           <p class="empty-sub">Configure a workload and click Submit&nbsp;Job to dispatch your first computation.</p>
           <div class="empty-dots" aria-hidden="true"><span></span><span></span><span></span></div>
         </div>
+        <div id="mc-banner" class="mc-banner" aria-live="polite"></div>
         <div id="result-grid"><div class="rcells" id="rcells" aria-label="Computation results"></div></div>
         <div class="jmeta" id="jmeta">
           <div class="mc"><div class="ml">Job ID</div><div class="mv" id="m-id">&mdash;</div></div>
@@ -407,11 +434,23 @@
 const WL={
   matrix_stats:{label:'Matrix Statistics',desc:'Generates a random N\u00D7N matrix and returns summary statistics via NumPy.',outputs:['shape','mean','std','min','max','sum'],fields:[{id:'size',label:'Matrix Size (N)',hint:'Dimension of the N\u00D7N square matrix',min:10,max:2000,step:10,def:100,ticks:['10','500','1k','2k']}]},
   matrix_multiply:{label:'Matrix Multiplication',desc:'Multiplies two random N\u00D7N matrices with numpy.matmul.',outputs:['shape','mean','std','min','max'],fields:[{id:'size',label:'Matrix Size (N)',hint:'Dimension of the N\u00D7N matrices',min:10,max:1000,step:10,def:100,ticks:['10','250','500','1k']}]},
-  data_stats:{label:'Data Statistics',desc:'Computes descriptive statistics over a 1D random dataset, including median.',outputs:['size','mean','std','min','max','sum','median'],fields:[{id:'size',label:'Dataset Size',hint:'Number of elements in the 1D dataset',min:100,max:1000000,step:100,def:1000,ticks:['100','250k','500k','1M']}]}
+  data_stats:{label:'Data Statistics',desc:'Computes descriptive statistics over a 1D random dataset, including median.',outputs:['size','mean','std','min','max','sum','median'],fields:[{id:'size',label:'Dataset Size',hint:'Number of elements in the 1D dataset',min:100,max:1000000,step:100,def:1000,ticks:['100','250k','500k','1M']}]},
+  monte_carlo_attenuation:{
+    label:'Monte Carlo Attenuation',
+    desc:'Samples exponential photon interaction distances d = \u2212ln(U)/\u03BC in bounded chunks and validates transmission against exp(\u2212\u03BCx).',
+    outputs:['transmitted','absorbed','transmission_fraction','std_error','analytic_transmission','z_score','mean_free_path','seed','runtime_seconds'],
+    fields:[
+      {id:'n_photons',label:'Photons (N)',hint:'1 to 50,000,000 simulated photons',min:1,max:50000000,sliderMin:1000,sliderMax:5000000,step:1000,def:100000,ticks:['1k','1M','2.5M','5M']},
+      {id:'thickness',label:'Slab Thickness x (cm)',hint:'Positive slab depth in cm',min:0.001,max:100,sliderMin:0.1,sliderMax:10,step:0.1,def:2.0,ticks:['0.1','2.5','5.0','10 cm']},
+      {id:'mu',label:'Attenuation \u03BC (1/cm)',hint:'0 for transparent medium',min:0,max:20,sliderMin:0,sliderMax:5,step:0.05,def:0.5,ticks:['0','1.5','3.0','5.0']},
+      {id:'seed',label:'PRNG Seed (optional)',hint:'Leave blank to auto-generate a reproducible seed',min:0,max:9007199254740991,step:1,def:'',optional:true,placeholder:'Auto-generated if blank'}
+    ]
+  }
 };
 let cur='matrix_stats';
 const $=s=>document.querySelector(s);
-const fmt=n=>{const v=Number(n);if(v>=1e6)return(v/1e6).toFixed(2)+' M';if(v>=1e3)return v.toLocaleString('en');return String(v)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{const v=Number(n);if(!Number.isFinite(v))return String(n);if(v>=1e6)return(v/1e6).toFixed(2)+' M';if(v>=1e3&&Number.isInteger(v))return v.toLocaleString('en');return String(v)};
 const now=()=>new Date().toLocaleTimeString('en',{hour12:false});
 
 function renderInputs(k){
@@ -420,30 +459,41 @@ function renderInputs(k){
     const w=document.createElement('div');w.className='field';
     const lbl=document.createElement('label');
     lbl.setAttribute('for','f-'+f.id+'-num');
-    lbl.innerHTML=f.label+' <span class="f-hint">'+f.hint+'</span>';
+    lbl.innerHTML=esc(f.label)+' <span class="f-hint">'+esc(f.hint)+'</span>';
     w.appendChild(lbl);
-    const row=document.createElement('div');row.className='slider-row';
-    const rng=document.createElement('input');
-    rng.type='range';rng.id='f-'+f.id;rng.min=f.min;rng.max=f.max;rng.step=f.step;rng.value=f.def;
-    rng.setAttribute('aria-label',f.label+' slider');
-    rng.setAttribute('aria-valuenow',f.def);rng.setAttribute('aria-valuemin',f.min);rng.setAttribute('aria-valuemax',f.max);
-    const vsp=document.createElement('span');vsp.className='slider-val';vsp.id='f-'+f.id+'-val';
-    vsp.setAttribute('aria-hidden','true');vsp.textContent=fmt(f.def);
-    row.appendChild(rng);row.appendChild(vsp);w.appendChild(row);
-    const tks=document.createElement('div');tks.className='slider-ticks';tks.setAttribute('aria-hidden','true');
-    f.ticks.forEach(t=>{const s=document.createElement('span');s.textContent=t;tks.appendChild(s)});
-    w.appendChild(tks);
-    const num=document.createElement('input');
-    num.type='number';num.id='f-'+f.id+'-num';num.name=f.id;
-    num.min=f.min;num.max=f.max;num.step=f.step;num.value=f.def;
-    num.setAttribute('aria-label',f.label+' exact value');num.style.marginTop='6px';
-    w.appendChild(num);
-    rng.addEventListener('input',()=>{vsp.textContent=fmt(rng.value);num.value=rng.value;rng.setAttribute('aria-valuenow',rng.value)});
-    num.addEventListener('input',()=>{const v=Math.max(f.min,Math.min(f.max,Number(num.value)||f.def));rng.value=v;vsp.textContent=fmt(v);rng.setAttribute('aria-valuenow',v)});
+    if(!f.optional){
+      const sMin=f.sliderMin!==undefined?f.sliderMin:f.min;
+      const sMax=f.sliderMax!==undefined?f.sliderMax:f.max;
+      const row=document.createElement('div');row.className='slider-row';
+      const rng=document.createElement('input');
+      rng.type='range';rng.id='f-'+f.id;rng.min=sMin;rng.max=sMax;rng.step=f.step;rng.value=f.def;
+      rng.setAttribute('aria-label',f.label+' slider');
+      rng.setAttribute('aria-valuenow',f.def);rng.setAttribute('aria-valuemin',sMin);rng.setAttribute('aria-valuemax',sMax);
+      const vsp=document.createElement('span');vsp.className='slider-val';vsp.id='f-'+f.id+'-val';
+      vsp.setAttribute('aria-hidden','true');vsp.textContent=fmt(f.def);
+      row.appendChild(rng);row.appendChild(vsp);w.appendChild(row);
+      const tks=document.createElement('div');tks.className='slider-ticks';tks.setAttribute('aria-hidden','true');
+      f.ticks.forEach(t=>{const s=document.createElement('span');s.textContent=t;tks.appendChild(s)});
+      w.appendChild(tks);
+      const num=document.createElement('input');
+      num.type='number';num.id='f-'+f.id+'-num';num.name=f.id;
+      num.min=f.min;num.max=f.max;num.step=f.step;num.value=f.def;num.required=true;
+      num.setAttribute('aria-label',f.label+' exact value');num.style.marginTop='6px';
+      w.appendChild(num);
+      rng.addEventListener('input',()=>{vsp.textContent=fmt(rng.value);num.value=rng.value;rng.setAttribute('aria-valuenow',rng.value)});
+      num.addEventListener('input',()=>{const raw=Number(num.value);if(Number.isFinite(raw)){const clamped=Math.max(sMin,Math.min(sMax,raw));rng.value=clamped;vsp.textContent=fmt(raw);rng.setAttribute('aria-valuenow',clamped)}});
+    }else{
+      const num=document.createElement('input');
+      num.type='number';num.id='f-'+f.id+'-num';num.name=f.id;
+      num.min=f.min;num.max=f.max;num.step=f.step;num.value=f.def;
+      if(f.placeholder)num.placeholder=f.placeholder;
+      num.setAttribute('aria-label',f.label);
+      w.appendChild(num);
+    }
     area.appendChild(w);
   });
   const cl=document.createElement('div');cl.className='callout';cl.setAttribute('role','note');
-  cl.innerHTML='<span class="callout-i" aria-hidden="true">&#x2139;</span><p class="callout-b">'+WL[k].desc+' Results stored as <strong>JSONB</strong> in PostgreSQL.</p>';
+  cl.innerHTML='<span class="callout-i" aria-hidden="true">&#x2139;</span><p class="callout-b">'+esc(WL[k].desc)+' Results stored as <strong>JSONB</strong> in PostgreSQL.</p>';
   area.appendChild(cl);
 }
 
@@ -474,16 +524,56 @@ function restoreSubmitBtn(){
   }
 }
 
-function renderJobResult(result){
+function formatResultValue(k, v){
+  if(v === null || v === undefined) return k === 'mean_free_path' ? '\u221E (\u03BC=0)' : 'null';
+  if(Array.isArray(v)) return `[${v.join(', ')}]`;
+  if(typeof v === 'number'){
+    if(k === 'seed') return String(v);
+    if(k === 'runtime_seconds') return v < 0.01 ? (v * 1000).toFixed(2) + ' ms' : v.toFixed(4) + ' s';
+    if(Number.isInteger(v)) return v.toLocaleString('en');
+    if(k === 'std_error' || k === 'transmission_fraction' || k === 'analytic_transmission') return v.toFixed(6);
+    return v.toFixed(4);
+  }
+  return String(v);
+}
+
+function renderJobResult(result, jobType){
   const rc = $('#rcells');
+  const banner = $('#mc-banner');
   rc.innerHTML = '';
+  banner.style.display = 'none';
+  banner.innerHTML = '';
   if(result && typeof result === 'object'){
+    if(jobType === 'monte_carlo_attenuation' && typeof result.transmission_fraction === 'number'){
+      const pHat = result.transmission_fraction;
+      const pAna = result.analytic_transmission;
+      const z = result.z_score;
+      const absZ = Math.abs(z);
+      const zCls = absZ < 2 ? 'z-ok' : (absZ < 4 ? 'z-warn' : 'z-err');
+      const zTxt = `z = ${z >= 0 ? '+' : ''}${z.toFixed(2)}\u03C3`;
+      const fillPct = Math.max(0, Math.min(100, pHat * 100));
+      const anaPct = Math.max(0, Math.min(100, pAna * 100));
+      banner.innerHTML = `
+        <div class="mc-b-top">
+          <span class="mc-b-title">Beer&ndash;Lambert Agreement</span>
+          <span class="zpill ${zCls}">${esc(zTxt)}</span>
+        </div>
+        <div class="mc-bar-track" aria-hidden="true">
+          <div class="mc-bar-fill" style="width:${fillPct.toFixed(2)}%"></div>
+          <div class="mc-bar-marker" style="left:${anaPct.toFixed(2)}%"></div>
+        </div>
+        <div class="mc-bar-legend">
+          <span>Simulated p&#770; = ${pHat.toFixed(5)} &plusmn; ${result.std_error.toFixed(5)}</span>
+          <span style="color:var(--indigo)">Analytic e<sup>&minus;&mu;x</sup> = ${pAna.toFixed(5)}</span>
+        </div>`;
+      banner.style.display = 'block';
+    }
     Object.entries(result).forEach(([k, v])=>{
       const cell = document.createElement('div');
       cell.className = 'rcell';
       const isArr = Array.isArray(v);
-      const valStr = isArr ? `[${v.join(', ')}]` : (typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(4)) : String(v));
-      cell.innerHTML = `<div class="rc-lbl">${k}</div><div class="rc-val${isArr ? ' arr' : ''}">${valStr}</div>`;
+      const valStr = formatResultValue(k, v);
+      cell.innerHTML = `<div class="rc-lbl">${esc(k.replace(/_/g, ' '))}</div><div class="rc-val${isArr ? ' arr' : ''}">${esc(valStr)}</div>`;
       rc.appendChild(cell);
     });
   }
@@ -492,8 +582,22 @@ function renderJobResult(result){
 
 function renderJobError(errMsg){
   const rc = $('#rcells');
-  rc.innerHTML = `<div class="rcell" style="grid-column:1/-1;"><div class="rc-lbl">Error Message</div><div class="rc-val" style="color:var(--err);font-size:.85rem;">${errMsg || 'Computation failed'}</div></div>`;
+  const banner = $('#mc-banner');
+  banner.style.display = 'none';
+  rc.innerHTML = `<div class="rcell" style="grid-column:1/-1;"><div class="rc-lbl">Error Message</div><div class="rc-val" style="color:var(--err);font-size:.85rem;">${esc(errMsg || 'Computation failed')}</div></div>`;
   $('#result-grid').style.display = 'block';
+}
+
+async function parseErrorMessage(res){
+  try{
+    const data = await res.json();
+    if(typeof data.detail === 'string') return `HTTP ${res.status}: ${data.detail}`;
+    if(Array.isArray(data.detail) && data.detail.length){
+      return `HTTP ${res.status}: ` + data.detail.map(d=>`${(d.loc||[]).slice(-1)[0]||'input'}: ${d.msg}`).join('; ');
+    }
+    if(data.detail && data.detail.message) return `HTTP ${res.status}: ${data.detail.message}`;
+  }catch(_){}
+  return 'HTTP ' + res.status;
 }
 
 function updateJobState(job, size){
@@ -518,7 +622,7 @@ function updateJobState(job, size){
   }else if(status === 'completed'){
     badge.textContent = 'completed';
     badge.className = 'sbadge s-ok';
-    renderJobResult(job.result);
+    renderJobResult(job.result, job.job_type || cur);
     stopPolling();
     restoreSubmitBtn();
   }else if(status === 'failed'){
@@ -572,7 +676,7 @@ $('#job-form').addEventListener('submit', async e=>{
   stopPolling();
 
   const ne = $('#f-size-num') || $('#f-size');
-  const size = Number(ne?.value || (cur === 'data_stats' ? 1000 : 100));
+  let size = Number(ne?.value || (cur === 'data_stats' ? 1000 : 100));
 
   let input_data = {};
   if(cur === 'matrix_stats'){
@@ -582,6 +686,16 @@ $('#job-form').addEventListener('submit', async e=>{
     input_data = {matrix_size: size, iterations: iters};
   }else if(cur === 'data_stats'){
     input_data = {dataset_size: size};
+  }else if(cur === 'monte_carlo_attenuation'){
+    const nPhotons = Number($('#f-n_photons-num')?.value);
+    const thickness = Number($('#f-thickness-num')?.value);
+    const mu = Number($('#f-mu-num')?.value);
+    const rawSeed = ($('#f-seed-num')?.value || '').trim();
+    size = nPhotons;
+    input_data = {n_photons: nPhotons, thickness: thickness, mu: mu};
+    if(rawSeed !== ''){
+      input_data.seed = Number(rawSeed);
+    }
   }
 
   const payload = {job_type: cur, input_data: input_data};
@@ -591,6 +705,7 @@ $('#job-form').addEventListener('submit', async e=>{
 
   // Clear previous results & reset status view for the new job
   $('#rcells').innerHTML = '';
+  $('#mc-banner').style.display = 'none';
   $('#result-grid').style.display = 'none';
   $('#empty-state').style.display = 'none';
   const badge = $('#sbadge');
@@ -610,7 +725,7 @@ $('#job-form').addEventListener('submit', async e=>{
       body: JSON.stringify(payload)
     });
     if(!res.ok){
-      throw new Error('HTTP ' + res.status);
+      throw new Error(await parseErrorMessage(res));
     }
     const job = await res.json();
     btn.querySelector('.btn-inner').innerHTML = '<span aria-hidden="true">&#x23F3;</span> Processing\u2026';
