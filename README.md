@@ -12,7 +12,7 @@ Submit computational jobs through a REST API or a web UI. Jobs are queued in **R
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-117%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-214%20passing-brightgreen)
 
 <br>
 
@@ -30,6 +30,8 @@ Submit computational jobs through a REST API or a web UI. Jobs are queued in **R
 - [Architecture](#-architecture)
 - [Quick Start](#-quick-start)
 - [Scientific Workloads](#-scientific-workloads)
+- [Validation](#-validation)
+- [Benchmarks](#-benchmarks)
 - [API Reference](#-api-reference)
 - [Job Lifecycle](#-job-lifecycle)
 - [Reliability](#-reliability)
@@ -58,14 +60,14 @@ It demonstrates the building blocks of real distributed systems: **durable state
 | 🔁 | **Automatic retries** | Failed jobs are re-queued up to `MAX_RETRIES = 3` before becoming `failed` |
 | 🩹 | **Stale-job recovery** | Jobs stuck in `running` for over 10 minutes can be detected and re-queued |
 | 🐳 | **One-command stack** | Docker Compose brings up PostgreSQL, Redis, API, and worker together |
-| ✅ | **CI** | GitHub Actions runs all 117 tests on every push and pull request to `main` |
+| ✅ | **CI** | GitHub Actions runs all 214 tests on every push and pull request to `main` |
 
 ## 🖥️ Web UI
 
 ComputeGrid ships with a web interface for submitting jobs and inspecting results without touching `curl`.
 
 ### 1 · Choose a workload
-Pick Matrix Statistics, Matrix Multiplication, or Data Statistics.
+Pick Matrix Statistics, Matrix Multiplication, Data Statistics, or Monte Carlo Attenuation (plus an interactive Beer–Lambert thickness-scan SVG plot powered by `/campaigns`).
 
 ![Select a workload](docs/screenshots/ui-home.png)
 
@@ -91,12 +93,12 @@ Live job status, result metrics, job ID, workload, size, and submission time.
 
 ```mermaid
 flowchart LR
-    C([Client / Web UI]) -->|POST /jobs| API[FastAPI :8000]
-    C -->|GET /jobs/id| API
+    C([Client / Web UI]) -->|POST /jobs or /campaigns| API[FastAPI :8000]
+    C -->|GET /jobs/id or /campaigns/id| API
     API -->|1. insert job: queued| PG[(PostgreSQL)]
     API -->|2. RPUSH job ID| R[(Redis queue)]
-    R -->|LPOP job ID| W1[Worker 1]
-    R -->|LPOP job ID| W2[Worker N]
+    R -->|BLPOP job ID| W1[Worker 1]
+    R -->|BLPOP job ID| W2[Worker N]
     W1 -->|atomic claim + write result| PG
     W2 -->|atomic claim + write result| PG
     API -->|read status / result| PG
@@ -193,6 +195,34 @@ Jobs are dispatched by `job_type`. Four workloads are implemented in `app/comput
 | `monte_carlo_attenuation` | Samples transmission through a uniform, purely absorbing slab and compares it with the Beer-Lambert prediction | `n_photons` (1–50,000,000), `thickness` (>0 cm), `mu` (≥0 per cm), optional nonnegative integer `seed` | 1,000,000 photons, 1 cm, 1 per cm, generated seed | Inputs and seed, `transmitted`, `absorbed`, `transmission_fraction`, `std_error`, `analytic_transmission`, `z_score`, `mean_free_path`, `runtime_seconds` |
 
 New workloads are added by writing a function and registering it in the dispatch table in `app/compute.py`.
+
+## 📊 Validation
+
+`monte_carlo_attenuation` is a toy pure-absorption slab model inspired by particle-detector simulation (not a full transport code such as Geant4). Its statistical accuracy is validated directly against the analytic Beer–Lambert law $p = e^{-\mu x}$ using deterministic `SeedSequence` streams:
+
+- **1/√N error convergence** (`validation/error_scaling.py`, `N = 10^3` to `10^6`, `R = 200` seeds per `N`, `μ = 0.5 cm⁻¹`, `x = 2.0 cm`): OLS log-log slope = **`-0.5024`** (theoretical `-0.5000`). [Raw JSON](validation/results/error-scaling.json)
+- **Standard normal z-score distribution** (`validation/zscore_distribution.py`, `N = 10^5`, `R = 1,000` independent seeds): `mean = +0.0031`, `std = 1.0083`, `68.3%` within `±1σ` (theoretical `68.3%`), `95.0%` within `±2σ` (theoretical `95.4%`), `max |z| = 3.28` (`0` beyond `4σ`). [Raw JSON](validation/results/zscore-distribution.json)
+
+![Monte Carlo 1/sqrt(N) error scaling](docs/validation/error-scaling.png)
+
+![Monte Carlo z-score distribution vs N(0, 1)](docs/validation/zscore-distribution.png)
+
+Regenerate both figures from committed data (requires `pip install -r requirements-dev.txt`):
+
+```bash
+python -m validation.error_scaling --from-json validation/results/error-scaling.json
+python -m validation.zscore_distribution --from-json validation/results/zscore-distribution.json
+```
+
+## ⚡ Benchmarks
+
+Full methodology, hardware specs, raw JSON links, and limitations are documented in [docs/benchmarks.md](docs/benchmarks.md) and summarized in [docs/cv-claims.md](docs/cv-claims.md).
+
+- **Strong scaling (3.2 billion photons, 64 batches, 1/2/4/8 workers):** Median end-to-end campaign time dropped from **24.90 s** (1 worker) to **5.95 s** (4 workers, **4.18×** speedup), then rose to **6.46 s** at 8 workers due to shared-host contention on an 8-physical-core laptop. All 16 runs reproduced identical photon counts.
+
+![Measured worker scaling speedup](docs/validation/scaling-speedup.png)
+
+- **Queue-wait latency (`BLPOP` vs. 2 s polling, 200 jobs at 0.5 s spacing, 1 worker):** Replacing `LPOP` + `sleep(2)` with blocking `BLPOP` (`timeout=5 s`, `socket_timeout=10 s`) reduced median server queue wait (`started_at - created_at`) from **1,049.74 ms** to **11.08 ms** (~94.7× lower) and P99 queue wait from **1,979.56 ms** to **21.54 ms** (~91.9× lower).
 
 ## 📡 API Reference
 
@@ -304,7 +334,7 @@ stateDiagram-v2
 **Step by step**
 
 1. `POST /jobs` inserts the job into PostgreSQL (`queued`) and pushes its ID to Redis (`RPUSH`).
-2. A worker polls Redis every 2 seconds (`LPOP`).
+2. A worker blocks on Redis (`BLPOP`, 5 s timeout) and wakes immediately when a job ID is pushed.
 3. The worker atomically claims the job in PostgreSQL (`queued → running`).
 4. NumPy runs the computation.
 5. **Success:** status becomes `completed` and the result is written to PostgreSQL.
@@ -343,14 +373,23 @@ Tests require a running PostgreSQL instance. Redis is mocked in all tests.
 pytest -v
 ```
 
-The suite contains **117 tests** across four files:
+The suite contains **214 tests** across 13 files:
 
 | File | Scope |
 |---|---|
-| `tests/test_api.py` | API endpoint integration tests |
-| `tests/test_compute.py` | Scientific computation unit tests |
-| `tests/test_worker.py` | Worker lifecycle and retry logic |
-| `tests/test_queue_recovery.py` | Queue operations and stale-job recovery |
+| `tests/test_api.py` | Job API endpoint integration tests |
+| `tests/test_compute.py` | Matrix and dataset computation unit tests |
+| `tests/test_monte_carlo.py` | Monte Carlo attenuation physics, edge cases, and reproducibility |
+| `tests/test_campaigns.py` | Batch splitting, `SeedSequence` parity, and count aggregation |
+| `tests/test_campaign_schema.py` | Campaign foreign-key and schema constraints |
+| `tests/test_campaign_api.py` | Campaign endpoints, order-invariant reproducibility, and error paths |
+| `tests/test_worker.py` | Worker lifecycle, `BLPOP` loop, and retry logic |
+| `tests/test_queue_recovery.py` | Queue operations (`LPOP`/`BLPOP`), `socket_timeout`, and stale recovery |
+| `tests/test_scaling_benchmark.py` | Scaling harness unit tests |
+| `tests/test_plot_scaling.py` | Scaling summary and plot generation tests |
+| `tests/test_latency_benchmark.py` | Latency percentile and harness tests |
+| `tests/test_ui.py` | Static web UI serving smoke tests |
+| `tests/test_validation_scripts.py` | `1/√N` slope fit, `z`-score summary, and validation plot tests |
 
 CI runs the full suite on every push and pull request to `main` via GitHub Actions (`.github/workflows/ci.yml`).
 
@@ -358,46 +397,51 @@ CI runs the full suite on every push and pull request to `main` via GitHub Actio
 
 ```
 COMPUTEGRID/
+├── alembic/               # Database schema migrations (baseline + campaigns)
 ├── app/
-│   ├── main.py            # FastAPI app, lifespan, health endpoints
+│   ├── main.py            # FastAPI app, health endpoints, static UI mount
 │   ├── config.py          # pydantic-settings configuration
 │   ├── database.py        # SQLAlchemy engine, session factory, get_db()
-│   ├── models.py          # Job ORM model
+│   ├── models.py          # Campaign and Job ORM models
 │   ├── schemas.py         # Pydantic request/response schemas
-│   ├── redis_client.py    # Redis client singleton
-│   ├── queue.py           # enqueue_job() / dequeue_job()
-│   ├── compute.py         # Scientific workloads and dispatch table
+│   ├── redis_client.py    # Redis client singleton (socket_timeout > BLPOP)
+│   ├── queue.py           # enqueue_job() / dequeue_job() / dequeue_job_blocking()
+│   ├── compute.py         # Scientific workloads (including Monte Carlo) & dispatch
+│   ├── campaigns.py       # Batch splitting and count-based aggregation
 │   ├── recovery.py        # Stale-job detection and recovery
-│   ├── worker.py          # Worker process: poll → claim → compute → persist
-│   └── routers/
-│       └── jobs.py        # POST /jobs, GET /jobs/{id}
-├── tests/
-│   ├── conftest.py        # db_session, client, mock_redis fixtures
-│   ├── test_api.py
-│   ├── test_compute.py
-│   ├── test_worker.py
-│   └── test_queue_recovery.py
+│   ├── worker.py          # Worker process: BLPOP → claim → compute → persist
+│   ├── routers/
+│   │   ├── jobs.py        # POST /jobs, GET /jobs/{id}
+│   │   └── campaigns.py   # POST /campaigns, GET /campaigns/{id}
+│   └── static/
+│       └── index.html     # Zero-dependency web UI + Beer–Lambert SVG scan plot
+├── benchmarks/            # Scaling & BLPOP latency harnesses + raw JSON results
+├── validation/            # 1/sqrt(N) and z-score validation scripts + raw JSON
+├── tests/                 # 214 pytest unit & integration tests
 ├── docs/
-│   └── screenshots/       # README images
-├── .github/
-│   └── workflows/
-│       └── ci.yml         # GitHub Actions CI
+│   ├── benchmarks.md      # Scaling & BLPOP latency methodology, results, limits
+│   ├── cv-claims.md       # Verified claims ledger with committed evidence links
+│   ├── devlog/            # Daily engineering logs
+│   ├── screenshots/       # README UI screenshots
+│   └── validation/        # Scaling and statistical validation PNG plots
+├── .github/workflows/ci.yml
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
-├── .env.example
+├── requirements-dev.txt
 └── README.md
 ```
 
 ## 🗺️ Roadmap
 
 - [x] **Database migrations:** Alembic manages the jobs baseline and campaign schema.
-- [ ] **More workloads:** expand the compute dispatch table (FFT, linear solvers, Monte Carlo, etc.)
-- [ ] **UI enhancements:** job history, auto-refreshing status, and result charts
+- [x] **Monte Carlo workload & campaigns:** seeded photon-attenuation workload (`SeedSequence`), parallel batch campaigns, and statistical validation plots.
+- [x] **Blocking Redis dequeue (`BLPOP`):** replaced 2 s polling sleep with blocking `BLPOP` and verified before/after latency.
+- [x] **UI enhancements:** Monte Carlo workload card and interactive Beer–Lambert thickness-scan SVG chart.
 - [ ] **Production deployment:** secrets management, non-root Docker user, reverse proxy, TLS
 - [ ] **Horizontal scaling:** workload-aware distribution across multiple machines
 - [ ] **Observability:** structured logging, metrics, distributed tracing
-- [ ] **Transactional outbox:** stronger PostgreSQL/Redis consistency to close the window between DB commit and Redis enqueue
+- [ ] **Transactional outbox:** stronger PostgreSQL/Redis consistency to close the window between DB commit and Redis enqueue (and pop-before-claim recovery)
 
 ---
 
