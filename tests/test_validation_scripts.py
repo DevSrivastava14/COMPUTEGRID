@@ -1,10 +1,13 @@
 """Unit tests for Phase 6 scientific validation scripts."""
+import importlib.util
 import math
 from pathlib import Path
 
 import pytest
 
 from validation import error_scaling, zscore_distribution
+
+HAS_MATPLOTLIB = importlib.util.find_spec("matplotlib") is not None
 
 
 def test_fit_loglog_slope_recovers_exact_minus_half():
@@ -29,8 +32,9 @@ def test_run_error_scaling_deterministic_and_renders(tmp_path: Path):
     assert len(r1["points"]) == 2
     assert r1["fit"]["expected_slope"] == -0.5
 
-    out = error_scaling.render_plot(r1, tmp_path / "error.png")
-    assert out.exists() and out.stat().st_size > 1_000
+    if HAS_MATPLOTLIB:
+        out = error_scaling.render_plot(r1, tmp_path / "error.png")
+        assert out.exists() and out.stat().st_size > 1_000
 
 
 def test_summarize_zscores_statistics():
@@ -50,5 +54,6 @@ def test_run_zscore_distribution_deterministic_and_renders(tmp_path: Path):
     assert r1 == r2
     assert r1["summary"]["count"] == 20
 
-    out = zscore_distribution.render_plot(r1, tmp_path / "zscore.png")
-    assert out.exists() and out.stat().st_size > 1_000
+    if HAS_MATPLOTLIB:
+        out = zscore_distribution.render_plot(r1, tmp_path / "zscore.png")
+        assert out.exists() and out.stat().st_size > 1_000
