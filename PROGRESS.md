@@ -1,6 +1,6 @@
 # Enhancement Progress
 
-**Current day:** 8 | **Current phase:** 5 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 209 passed, 2 warnings (Day 8 close)
+**Current day:** 9 | **Current phase:** 6 | **Baseline tests:** 117 (playbook) | **Latest local test run:** 214 passed, 2 warnings (Day 9 close)
 
 Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGRESS.md).
 
@@ -15,6 +15,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 | [06](docs/devlog/day-06.md) | 3 · Worker-scaling experiment and analysis | Closed | 2026-12-25 | da544d0 through tag `day-06` | Phase 3 complete |
 | [07](docs/devlog/day-07.md) | 4 · Blocking dequeue with BLPOP and latency benchmark | Closed | 2026-12-26 | feb5823 through tag `day-07` | Phase 4 complete |
 | [08](docs/devlog/day-08.md) | 5 · Web UI workload card and thickness-scan SVG plot | Closed | 2026-12-27 | 700c30e through tag `day-08` | Phase 5 complete |
+| [09](docs/devlog/day-09.md) | 6 · Validation plots, README refresh & CV claims | Closed | 2026-12-27 | 357607d through tag `day-09` | Phase 6 complete |
 
 ## Phase checklists
 ### Phase 1: Monte Carlo workload
@@ -57,6 +58,9 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 ## Measured numbers ledger
 | Date | What | Value | Hardware / conditions | Evidence file |
 |------|------|-------|-----------------------|---------------|
+| 2026-12-27 | `1/√N` error-scaling log-log slope | `-0.5024` (theoretical `-0.5000`) | `N = 10^3` to `10^6`, `R = 200` seeds/N, `μ = 0.5`, `x = 2.0`, `root_seed = 202609` | [Error scaling JSON](validation/results/error-scaling.json) / [Plot](docs/validation/error-scaling.png) |
+| 2026-12-27 | `z`-score normality distribution | `mean = +0.0031`, `std = 1.0083`, `68.3%` within `±1σ`, `max |z| = 3.28` | `N = 10^5`, `R = 1,000` seeds, `μ = 0.5`, `x = 2.0`, `root_seed = 202610` | [z-score JSON](validation/results/zscore-distribution.json) / [Plot](docs/validation/zscore-distribution.png) |
+| 2026-12-27 | Day 9 closing suite | 214 passed, 2 warnings (4.48 s) | Fresh local PostgreSQL database (`computegrid_test`) at migration head | [Day 9 results](docs/devlog/day-09.md#measured-results) |
 | 2026-12-27 | Day 8 closing suite | 209 passed, 2 warnings (6.24 s) | Fresh local PostgreSQL database (`computegrid_test`) at migration head | [Day 8 results](docs/devlog/day-08.md#measured-results) |
 | 2026-12-26 | Queue-wait latency P50 / P95 / P99: 2 s polling vs. BLPOP (5 s timeout) | 1,049.74 / 1,936.91 / 1,979.56 ms → 11.08 / 16.45 / 21.54 ms | i5-13420H, 8 physical / 12 logical cores, Windows 11, 16,857,817,088 bytes RAM, Docker 12 CPUs / 8,166,977,536 bytes; 1 worker, 200 tiny MC jobs spaced 0.5 s apart, 3 warm-ups | [Baseline](benchmarks/results/latency-baseline-20261226T144319381027Z.json) / [After](benchmarks/results/latency-after-20261226T175610854638Z.json) |
 | 2026-12-26 | Day 7 closing suite | 207 passed, 2 warnings (3.58 s) | Fresh local PostgreSQL database (`computegrid_test`) at migration head | [Day 7 results](docs/devlog/day-07.md#measured-results) |
@@ -73,6 +77,7 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 ## Verified claims ledger
 | Claim | Evidence (file / commit / plot) | Verified on |
 |-------|----------------------------------|-------------|
+| Monte Carlo transmission uncertainty follows `1/√N` with OLS log-log slope `-0.5024` across `N = 10^3–10^6` (`R = 200` seeds each), and 1,000 independent `N = 10^5` runs yield `N(0, 1)` `z`-scores (`mean = +0.0031`, `std = 1.0083`, `68.3%` within `±1σ`, `0` beyond `4σ`). | [Error scaling](docs/validation/error-scaling.png), [z-score plot](docs/validation/zscore-distribution.png), [CV claims](docs/cv-claims.md), `357607d` | 2026-12-27 |
 | Replacing the worker's 2 s polling sleep with Redis `BLPOP` (`timeout=5 s`, `socket_timeout=10 s`) reduced median server queue wait from 1,049.74 ms to 11.08 ms (~94.7×) and P99 queue wait from 1,979.56 ms to 21.54 ms (~91.9×) across 200 steady-rate jobs. | [Benchmark report](docs/benchmarks.md), `4560b89` | 2026-12-26 |
 | Four workers had the lowest observed median time for this fixed 3.2-billion-photon campaign on the benchmark host, at 5.95 seconds and 4.18× the one-worker speed. | [Report and raw data](docs/benchmarks.md) | 2026-12-25 |
 | One- and two-worker smoke configurations reproduced the same counts for 10,000 photons across eight batches. | [Smoke JSON](benchmarks/results/scaling-20261224T162212878564Z.json) | 2026-12-24 |
