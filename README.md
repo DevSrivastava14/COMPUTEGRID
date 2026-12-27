@@ -16,7 +16,7 @@ Submit computational jobs through a REST API or a web UI. Jobs are queued in **R
 
 <br>
 
-<img src="docs/screenshots/ui-home.png" alt="ComputeGrid web UI" width="900">
+<img src="docs/screenshots/ui-home.jpg" alt="ComputeGrid web UI" width="900">
 
 </div>
 
@@ -67,27 +67,31 @@ It demonstrates the building blocks of real distributed systems: **durable state
 ComputeGrid ships with a web interface for submitting jobs and inspecting results without touching `curl`.
 
 ### 1 · Choose a workload
-Pick Matrix Statistics, Matrix Multiplication, Data Statistics, or Monte Carlo Attenuation (plus an interactive Beer–Lambert thickness-scan SVG plot powered by `/campaigns`).
+Pick Matrix Statistics, Matrix Multiplication, Data Statistics, or Monte Carlo Attenuation.
 
-![Select a workload](docs/screenshots/ui-home.png)
+![Select a workload](docs/screenshots/ui-home.jpg)
 
 ### 2 · Configure and dispatch
-Set the problem size (10 to 1000) and submit the job.
+Tune workload parameters (such as photon count `N`, slab thickness `x`, attenuation coefficient `μ`, and optional reproducible seed) and submit the job.
 
-![Configure parameters and dispatch](docs/screenshots/ui-configure.png)
+![Configure parameters and dispatch](docs/screenshots/ui-configure.jpg)
 
 ### 3 · Watch it complete
-Live job status, result metrics, job ID, workload, size, and submission time.
+Live job status, Beer–Lambert agreement bar with color-coded `z`-score pill, counts, generated seed, and execution time.
 
-![Completed job result](docs/screenshots/ui-result.png)
+![Completed job result](docs/screenshots/ui-result.jpg)
+
+### 4 · Run an interactive Beer–Lambert thickness scan
+Dispatch one `POST /campaigns` per slab thickness, poll `GET /campaigns/{id}` live, and overlay simulated transmission (`±1σ` error bars) on the analytic `exp(-μx)` curve alongside `±1σ` coverage KPIs and a [per-campaign results table](docs/screenshots/ui-thickness-table.jpg).
+
+![Interactive Beer-Lambert thickness scan SVG plot](docs/screenshots/ui-thickness-scan.jpg)
 
 **What the UI gives you**
 
-- **Workload picker** with a description and a rough runtime estimate for each job type
-- **Parameter controls**: a slider plus a numeric input for the problem size
-- **Live results panel** that shows job status (`queued` → `running` → `completed`) and the computed metrics
-- **Expected result fields** and a **pipeline view** (`POST /jobs → PostgreSQL → Redis queue → Worker → NumPy → PostgreSQL`) so you can see exactly what happens to your job
-- **API status indicator** in the header
+- **4 scientific workloads** with descriptions, parameter sliders/inputs, and optional PRNG seed support
+- **Live results panel** showing job status (`queued` → `running` → `completed`), Beer–Lambert agreement bar, `z`-score badge, and computed metrics
+- **Interactive thickness-scan SVG chart** backed by `/campaigns` with zero external JS libraries or build steps
+- **Expected result fields**, **pipeline view**, and live **API status indicator** in the header
 
 ## 🏗️ Architecture
 
