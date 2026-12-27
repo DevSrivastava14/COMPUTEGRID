@@ -1,0 +1,82 @@
+{
+  "experiment": "error_scaling",
+  "params": {
+    "ns": [
+      1000,
+      3000,
+      10000,
+      30000,
+      100000,
+      300000,
+      1000000
+    ],
+    "repeats": 200,
+    "thickness": 2.0,
+    "mu": 0.5,
+    "root_seed": 202609,
+    "analytic_transmission": 0.36787944117144233
+  },
+  "fit": {
+    "slope": -0.5023956759170928,
+    "intercept": -0.30683052887977674,
+    "expected_slope": -0.5
+  },
+  "points": [
+    {
+      "n_photons": 1000,
+      "repeats": 200,
+      "mean_transmission": 0.36808499999999994,
+      "empirical_std": 0.015497050294788237,
+      "theoretical_std": 0.015249398608956015,
+      "analytic_transmission": 0.36787944117144233
+    },
+    {
+      "n_photons": 3000,
+      "repeats": 200,
+      "mean_transmission": 0.3677966666666667,
+      "empirical_std": 0.008247009508248776,
+      "theoretical_std": 0.00880424439186066,
+      "analytic_transmission": 0.36787944117144233
+    },
+    {
+      "n_photons": 10000,
+      "repeats": 200,
+      "mean_transmission": 0.3679795,
+      "empirical_std": 0.004987414285607462,
+      "theoretical_std": 0.004822283255210436,
+      "analytic_transmission": 0.36787944117144233
+    },
+    {
+      "n_photons": 30000,
+      "repeats": 200,
+      "mean_transmission": 0.3682653333333333,
+      "empirical_std": 0.0029334814946593156,
+      "theoretical_std": 0.0027841465355043704,
+      "analytic_transmission": 0.36787944117144233
+    },
+    {
+      "n_photons": 100000,
+      "repeats": 200,
+      "mean_transmission": 0.3679036,
+      "empirical_std": 0.0014836932866479574,
+      "theoretical_std": 0.0015249398608956014,
+      "analytic_transmission": 0.36787944117144233
+    },
+    {
+      "n_photons": 300000,
+      "repeats": 200,
+      "mean_transmission": 0.36793888333333336,
+      "empirical_std": 0.0009065797252075798,
+      "theoretical_std": 0.000880424439186066,
+      "analytic_transmission": 0.36787944117144233
+    },
+    {
+      "n_photons": 1000000,
+      "repeats": 200,
+      "mean_transmission": 0.367860285,
+      "empirical_std": 0.00045777343343272295,
+      "theoretical_std": 0.0004822283255210437,
+      "analytic_transmission": 0.36787944117144233
+    }
+  ]
+}
