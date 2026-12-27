@@ -50,10 +50,8 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 - [x] Update README and verify its test count against a real run.
 - [x] Support each statement in `docs/cv-claims.md` with evidence.
 
-### Phase 7: C++ core (optional)
-- [ ] Build with CMake and pass CTest.
-- [ ] Support the C++ worker engine and Python-only setups.
-- [ ] Demonstrate statistical parity and report measured performance.
+### Phase 7: C++ core (optional — Skipped)
+- *Skipped:* Concluded enhancement after completing Phases 1–6 (all core phases plus optional UI) with 214 passing tests, validation plots, benchmarks, and CV claims ledger.
 
 ## Measured numbers ledger
 | Date | What | Value | Hardware / conditions | Evidence file |
