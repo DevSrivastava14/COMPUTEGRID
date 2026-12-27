@@ -45,9 +45,9 @@ Earlier platform work is recorded in [COMPUTEGRID_PROGRESS.md](COMPUTEGRID_PROGR
 - [x] Plot a thickness scan with error bars and the analytic curve.
 
 ### Phase 6: Validation
-- [ ] Generate both validation plots from committed data and report the measured slope and z-statistics.
-- [ ] Update README and verify its test count against a real run.
-- [ ] Support each statement in `docs/cv-claims.md` with evidence.
+- [x] Generate both validation plots from committed data and report the measured slope and z-statistics.
+- [x] Update README and verify its test count against a real run.
+- [x] Support each statement in `docs/cv-claims.md` with evidence.
 
 ### Phase 7: C++ core (optional)
 - [ ] Build with CMake and pass CTest.
